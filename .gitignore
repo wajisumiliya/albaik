@@ -17,3 +17,6 @@ backend/data/
 .DS_Store
 .idea/
 *.iml
+
+tmp/
+output/

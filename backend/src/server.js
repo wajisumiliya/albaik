@@ -3266,7 +3266,7 @@ async function sendOtpEmail({
   // ========================================================================
   if (resendApiKey) {
     console.log("📧 Attempting to send OTP via Resend...");
-    
+
     const fromAddress = String(
       process.env.RESEND_FROM ||
         process.env.SMTP_FROM ||
@@ -3297,7 +3297,7 @@ async function sendOtpEmail({
           data.message || `Resend API error (${response.status})`,
         );
       }
-      
+
       console.log(`✅ OTP sent via Resend to ${email}`);
       return;
     } catch (error) {
@@ -3310,7 +3310,7 @@ async function sendOtpEmail({
   // ========================================================================
   if (smtpUser && smtpPassword) {
     console.log("📧 Attempting to send OTP via SMTP...");
-    
+
     try {
       const transporter = createMailTransporter();
 
@@ -3499,7 +3499,7 @@ app.post(
             otp,
           },
         );
-        
+
         console.log("✅ OTP generation successful for user:", user.username);
       } catch (emailError) {
         console.error(
@@ -4527,7 +4527,7 @@ async function shutdown(
     server.close(
       async () => {
         try {
-          
+
 
           await pool.end();
 
@@ -4547,7 +4547,7 @@ async function shutdown(
       },
     );
   } else {
-    
+
 
     await pool.end();
 
