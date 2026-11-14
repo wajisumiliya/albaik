@@ -1,0 +1,43 @@
+name: AL BAIK Payroll checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: bootstrap_test
+          POSTGRES_PASSWORD: local-ci-fixture-only
+          POSTGRES_DB: albaik_bootstrap_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U bootstrap_test -d albaik_bootstrap_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --prefix backend
+      - run: npm --prefix backend test -- --test-concurrency=1
+        env:
+          BOOTSTRAP_TEST_DATABASE_URL: postgresql://bootstrap_test:local-ci-fixture-only@127.0.0.1:5432/albaik_bootstrap_test
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze --no-fatal-warnings --no-fatal-infos
+      - run: flutter test
+      - run: flutter build web --release --no-pub --dart-define=API_BASE_URL=https://albaik-api.example.invalid
