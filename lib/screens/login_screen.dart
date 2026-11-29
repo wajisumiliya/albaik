@@ -909,24 +909,48 @@ class _LoginScreenState extends State<LoginScreen>
           children: [
             Expanded(
               flex: 55,
-              child: ClipRect(
-                child: LayoutBuilder(
-                  builder: (context, area) => OverflowBox(
-                    alignment: Alignment.centerLeft,
-                    maxWidth: area.maxHeight * 1648 / 928,
-                    minWidth: area.maxHeight * 1648 / 928,
-                    child: Image.asset(
-                      'assets/login_days/albaik_model1.png',
-                      height: area.maxHeight,
-                      fit: BoxFit.fill,
-                      errorBuilder: (context, error, stackTrace) =>
-                          SingleChildScrollView(
-                        padding: const EdgeInsets.all(32),
-                        child: hero,
+              child: LayoutBuilder(
+                builder: (context, area) {
+                  // Only the first 54% of the approved artwork is the hero.
+                  // Clip in source coordinates before fitting to the viewport.
+                  return ColoredBox(
+                    color: const Color(0xFF581323),
+                    child: ClipRect(
+                      child: FittedBox(
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                        child: SizedBox(
+                          width: 890,
+                          height: 928,
+                          child: ClipRect(
+                            child: OverflowBox(
+                              alignment: Alignment.centerLeft,
+                              minWidth: 1648,
+                              maxWidth: 1648,
+                              minHeight: 928,
+                              maxHeight: 928,
+                              child: Image.asset(
+                                'assets/login_days/albaik_model1.png',
+                                fit: BoxFit.fill,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: SizedBox(
+                                    width: 890,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(32),
+                                      child: hero,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
             Expanded(
