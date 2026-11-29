@@ -1477,7 +1477,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.all(
-                    MediaQuery.sizeOf(context).width < 600 ? 12 : 14),
+                    MediaQuery.sizeOf(context).width < 600 ? 12 : 24),
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1489,6 +1489,10 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                       const SizedBox(height: 16),
                       _responsive(context, [(1.8, _panel('Monthly Payroll Records', _simpleTable(['Employee', 'Gross', 'Net'], _periodPayroll().take(5).map((r) => ['${r['employee_id'] ?? ''}', view.money(_gross(r)), view.money(_net(r))]).toList()))), (1.0, _panel('Pending Approvals & Alerts', _approvals(metrics)))], minWide: 850),
                       const SizedBox(height: 12),
+                      _middleAnalytics(context, metrics),
+                      const SizedBox(height: 16),
+                      _panel('Quick Actions', _quickActions()),
+                      const SizedBox(height: 16),
                       _detailsAndTools(),
                     ]),
               ),
@@ -1723,7 +1727,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
       return Wrap(
           spacing: 10,
           runSpacing: 10,
-          children: values
+          children: values.take(4)
               .map((v) => Material(
                   color: Colors.transparent,
                   child: InkWell(
@@ -1732,8 +1736,8 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
                           width: width,
-                          height: 112,
-                          padding: const EdgeInsets.all(12),
+                          height: 132,
+                          padding: const EdgeInsets.all(16),
                           decoration: card(),
                           child: Stack(children: [
                             Row(
@@ -2153,7 +2157,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                       child: Text(row.$1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 9, fontWeight: FontWeight.w700))),
+                              fontSize: 12, fontWeight: FontWeight.w700))),
                   Text('${row.$2}',
                       style: const TextStyle(
                           fontSize: 9, fontWeight: FontWeight.w800))
@@ -2175,10 +2179,10 @@ class _ReferencePayrollDashboard extends StatelessWidget {
   Widget _quickActions() => GridView.count(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          crossAxisCount: 3,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: .74,
+          crossAxisCount: 5,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 1.4,
           children: [
             _action('Run Payroll', Icons.play_circle, blue,
                 () => view.onNavigate(2)),
