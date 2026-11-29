@@ -842,6 +842,8 @@ class _LoginScreenState extends State<LoginScreen>
             Expanded(child: Image.asset('assets/albaik_logo.png', height: 76, fit: BoxFit.contain)),
             const SizedBox(width: 16),
             Expanded(child: Image.asset('assets/hasani_mart.jpeg', height: 76, fit: BoxFit.contain)),
+            const SizedBox(width: 16),
+            Expanded(child: Image.asset('assets/albaik_catering.png', height: 76, fit: BoxFit.contain)),
           ]),
           const SizedBox(height: 16),
           const Text('Payroll System', textAlign: TextAlign.center,

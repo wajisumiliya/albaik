@@ -49,6 +49,7 @@ flutter:
   assets:
     - assets/albaik_logo.png
     - assets/hasani_mart.jpeg
+    - assets/albaik_catering.png
     - assets/albaik_app_icon.png
     - assets/login_cat_cutout.png
     - assets/login_cat_open_eyes.png
