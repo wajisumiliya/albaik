@@ -212,7 +212,7 @@ class PdfService {
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  'AL BAIK SPEED MART',
+                  isSungaiPetani ? 'HASANI MART' : 'AL BAIK SPEED MART',
                   maxLines: 1,
                   style: pw.TextStyle(
                     fontSize: 5.8,
