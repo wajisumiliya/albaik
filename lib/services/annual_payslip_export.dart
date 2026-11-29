@@ -74,8 +74,7 @@ class AnnualPayslipExport {
                                 width: 250,
                                 height: 48,
                                 fit: pw.BoxFit.contain)),
-                      pw.Center(child: pw.Text(brand.name)),
-                      pw.Center(child: pw.Text(brand.address, style: const pw.TextStyle(fontSize: 8))),
+                      pw.SizedBox(height: 8),
                       pw.Center(
                           child: pw.Text('ANNUAL SALARY YEAR ${summary.year}',
                               style: pw.TextStyle(

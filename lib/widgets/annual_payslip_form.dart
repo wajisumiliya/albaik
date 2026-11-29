@@ -63,11 +63,9 @@ class AnnualPayslipForm extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Center(
-                            child: Image.asset(brand.logo,
-                                width: 320, height: 65, fit: BoxFit.contain)),
-                        Center(child: Text(brand.name)),
-                        Center(child: Text(brand.address)),
+                        if (brand.logo.isNotEmpty)
+                          Center(child: Image.asset(brand.logo, width: 320, height: 65, fit: BoxFit.contain)),
+                        const SizedBox(height: 8),
                         Center(
                             child: Text('ANNUAL SALARY YEAR ${summary.year}',
                                 style: const TextStyle(

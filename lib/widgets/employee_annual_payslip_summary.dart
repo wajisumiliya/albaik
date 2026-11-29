@@ -41,6 +41,16 @@ class _EmployeeAnnualPayslipSummaryState
   void initState() {
     super.initState();
     reloadWelfare();
+    loadBrandBranches();
+  }
+
+  Future<void> loadBrandBranches() async {
+    try {
+      await AppService.instance.loadNeonBranches();
+      if (mounted) setState(() {});
+    } catch (_) {
+      // Existing branch metadata remains available for the preview.
+    }
   }
 
   Future<void> reloadWelfare() async {
@@ -128,7 +138,8 @@ class _EmployeeAnnualPayslipSummaryState
 
   BranchBrand brandFor(String id) {
     final e = widget.employees.firstWhere((e) => e.employeeId == id);
-    return BranchBrand.of(AppService.instance.branchById(e.branchId)?.name ?? e.branchId);
+    final branch = AppService.instance.branchById(e.branchId);
+    return BranchBrand.of('${branch?.name ?? ''} ${branch?.address ?? ''} ${e.branchId}');
   }
 
   Future<void> export(

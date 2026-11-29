@@ -14,8 +14,8 @@ class BranchBrand {
   static const sungaiPetani = BranchBrand('HASANI MART', 'No 70, Jalan Fairuz 4, Kawasan Perusahaan Ringan Bakar Arang, 08000 Sungai Petani, Kedah', 'assets/hasani_mart.jpeg');
   static BranchBrand of(String branch) {
     final key = branch.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
-    if (key.contains('sungaipetani') || key == 'testab03') return sungaiPetani;
-    if (key.contains('alorsetar') || key == 'testab01') return alorSetar;
+    if (key.contains('sungaipetani') || key.contains('testab03')) return sungaiPetani;
+    if (key.contains('alorsetar') || key.contains('testab01')) return alorSetar;
     return const BranchBrand('AL BAIK SPEED MART / HASANI MART', '', '');
   }
 }
