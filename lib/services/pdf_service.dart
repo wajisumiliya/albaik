@@ -1,4 +1,3 @@
-import 'company_config.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -23,7 +22,17 @@ class PdfService {
     List<PayrollRecord> history = const [],
     List<AttendanceRecord> attendance = const [],
   }) async {
-    final isSungaiPetani = '$branchName $branchAddress'.toLowerCase().contains('sungai petani');
+    final branchKey = '$branchName $branchAddress ${employee.branchId}'.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    final isSungaiPetani = branchKey.contains('sungaipetani') || employee.branchId.toUpperCase() == 'TEST-AB03';
+    final isAlorSetar = branchKey.contains('alorsetar') || employee.branchId.toUpperCase() == 'TEST-AB01';
+    final officialAddress = isSungaiPetani
+        ? 'No 70, Jalan Fairuz 4, Kawasan Perusahaan Ringan Bakar Arang, 08000 Sungai Petani, Kedah'
+        : isAlorSetar
+            ? 'No 9 Taman Seri Astana, Fasa 1, Jln Langgar, Hutan Kampung, 05150 Alor Setar, Kedah'
+            : branchAddress.trim();
+    if (officialAddress.isEmpty) {
+      throw StateError('Branch address unavailable. Assign Alor Setar or Sungai Petani to this employee.');
+    }
     final document = pw.Document();
     pw.MemoryImage? logo;
 
@@ -137,7 +146,7 @@ class PdfService {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.stretch,
             children: [
-              _slipHeader(logo, month, employee, branchAddress, isSungaiPetani),
+              _slipHeader(logo, month, employee, officialAddress, isSungaiPetani),
               _ledger(income, deductions),
               _totalsRow(gross, totalDeductions),
               _paymentRow(net, employee, p),
@@ -212,10 +221,8 @@ class PdfService {
                 ),
                 pw.SizedBox(height: 2),
                 pw.Text(
-                  branchAddress.trim().isNotEmpty
-                      ? branchAddress.trim()
-                      : CompanyConfig.companyAddress,
-                  style: const pw.TextStyle(fontSize: 5.5, lineSpacing: 1),
+                  branchAddress,
+                  style: const pw.TextStyle(fontSize: 6.5, lineSpacing: 1),
                 ),
               ],
             ),

@@ -3056,6 +3056,9 @@ class _EmployeePortalState extends State<EmployeePortal>
           'Employee profile is not available. Refresh and retry.',
         );
       }
+      if (service.branchById(currentEmployee.branchId) == null) {
+        await service.loadNeonBranches();
+      }
       final bytes = await PdfService.buildPayslip(
         employee: currentEmployee,
         p: payroll,

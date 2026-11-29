@@ -14909,6 +14909,9 @@ class _AdminDashboardState extends State<AdminDashboard>
       Employee employee, PayrollRecord payroll) async {
     try {
       await service.loadAttendanceFromSupabase();
+      if (service.branchById(employee.branchId) == null) {
+        await service.loadNeonBranches();
+      }
       final bytes = await PdfService.buildPayslip(
         employee: employee,
         p: payroll,
