@@ -821,7 +821,11 @@ class _LoginScreenState extends State<LoginScreen>
         feature(Icons.groups_outlined, 'Employees'),
         feature(Icons.fingerprint, 'Attendance'),
         feature(Icons.payments_outlined, 'Payroll'),
+        feature(Icons.event_available_outlined, 'Leave'),
+        feature(Icons.account_balance_wallet_outlined, 'Allowances'),
+        feature(Icons.card_giftcard, 'Benefits'),
         feature(Icons.bar_chart_rounded, 'Reports'),
+        feature(Icons.settings_outlined, 'Settings'),
       ]),
     ]);
     final card = Container(
@@ -890,6 +894,68 @@ class _LoginScreenState extends State<LoginScreen>
         ],
       )),
     );
+    return Scaffold(
+      backgroundColor: maroon,
+      body: LayoutBuilder(builder: (context, bounds) {
+        if (bounds.maxWidth < 1000 || bounds.maxWidth / bounds.maxHeight < 1.45) {
+          return SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: card,
+              ),
+            ),
+          );
+        }
+        final width = bounds.maxWidth;
+        final height = bounds.maxHeight;
+        final scale = width / 1648;
+        final artworkHeight = 928 * scale;
+        final top = (height - artworkHeight) / 2;
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF40202A), Color(0xFF870B2B)],
+                  ),
+                ),
+                child: Image.asset(
+                  'assets/login_days/albaik_model1.png',
+                  fit: BoxFit.fitWidth,
+                  errorBuilder: (context, error, stackTrace) => Align(
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(width: width * .51, child: Padding(
+                      padding: const EdgeInsets.all(32), child: hero,
+                    )),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: width * .55,
+              width: width * .40,
+              top: top > 0 ? top + artworkHeight * .065 : 16,
+              bottom: top > 0 ? top + artworkHeight * .085 : 16,
+              child: Center(
+                child: SingleChildScrollView(
+                  child: SizedBox(width: double.infinity, child: card),
+                ),
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  // Previous corporate layout retained as a fallback reference.
+  Widget _previousCorporateLoginPage(BuildContext context) {
+    return _corporateLoginPage(context);
+  }
+
+  /* retired corporate layout
     return Scaffold(backgroundColor: maroon, body: DecoratedBox(
       decoration: const BoxDecoration(gradient: LinearGradient(
         begin: Alignment.topLeft, end: Alignment.bottomRight,
@@ -907,6 +973,8 @@ class _LoginScreenState extends State<LoginScreen>
       })),
     ));
   }
+
+  */
 
   Widget _sevenDayLoginPage(BuildContext context) {
     final theme = _todayTheme;
