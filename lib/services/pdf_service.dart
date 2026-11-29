@@ -1,4 +1,3 @@
-import 'company_config.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -18,14 +17,27 @@ class PdfService {
   static Future<Uint8List> buildPayslip({
     required Employee employee,
     required PayrollRecord p,
+    String branchAddress = '',
+    String branchName = '',
     List<PayrollRecord> history = const [],
     List<AttendanceRecord> attendance = const [],
   }) async {
+    final branchKey = '$branchName $branchAddress ${employee.branchId}'.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    final isSungaiPetani = branchKey.contains('sungaipetani') || employee.branchId.toUpperCase() == 'TEST-AB03';
+    final isAlorSetar = branchKey.contains('alorsetar') || employee.branchId.toUpperCase() == 'TEST-AB01';
+    final officialAddress = isSungaiPetani
+        ? 'No 70, Jalan Fairuz 4, Kawasan Perusahaan Ringan Bakar Arang, 08000 Sungai Petani, Kedah'
+        : isAlorSetar
+            ? 'No 9 Taman Seri Astana, Fasa 1, Jln Langgar, Hutan Kampung, 05150 Alor Setar, Kedah'
+            : branchAddress.trim();
+    if (officialAddress.isEmpty) {
+      throw StateError('Branch address unavailable. Assign Alor Setar or Sungai Petani to this employee.');
+    }
     final document = pw.Document();
     pw.MemoryImage? logo;
 
     try {
-      final data = await rootBundle.load('assets/albaik_logo.png');
+      final data = await rootBundle.load(isSungaiPetani ? 'assets/hasani_mart.jpeg' : 'assets/albaik_logo.png');
       logo = pw.MemoryImage(
           data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
     } catch (_) {}
@@ -134,7 +146,7 @@ class PdfService {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.stretch,
             children: [
-              _slipHeader(logo, month, employee),
+              _slipHeader(logo, month, employee, officialAddress, isSungaiPetani),
               _ledger(income, deductions),
               _totalsRow(gross, totalDeductions),
               _paymentRow(net, employee, p),
@@ -171,6 +183,8 @@ class PdfService {
     pw.MemoryImage? logo,
     String month,
     Employee employee,
+    String branchAddress,
+    bool isSungaiPetani,
   ) {
     final identityNumber = employee.newIcNo.trim();
     final identityDigitCount =
@@ -187,7 +201,7 @@ class PdfService {
         children: [
           if (logo != null)
             pw.Container(
-              width: 42,
+              width: isSungaiPetani ? 75 : 42,
               height: 42,
               margin: const pw.EdgeInsets.only(right: 8),
               child: pw.Image(logo, fit: pw.BoxFit.contain),
@@ -198,7 +212,7 @@ class PdfService {
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  'AL BAIK SPEED MART',
+                  isSungaiPetani ? 'HASANI MART' : 'AL BAIK SPEED MART',
                   maxLines: 1,
                   style: pw.TextStyle(
                     fontSize: 5.8,
@@ -207,8 +221,8 @@ class PdfService {
                 ),
                 pw.SizedBox(height: 2),
                 pw.Text(
-                  CompanyConfig.companyAddress,
-                  style: const pw.TextStyle(fontSize: 5.5, lineSpacing: 1),
+                  branchAddress,
+                  style: const pw.TextStyle(fontSize: 6.5, lineSpacing: 1),
                 ),
               ],
             ),

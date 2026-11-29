@@ -6,11 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../services/payroll_calculation_service.dart';
-import 'admin_activity_cards.dart';
 
 const adminInk = Color(0xFF20242C);
 const adminGold = Color(0xFF987033);
-const adminCanvas = Color(0xFFF5F1E8);
+const adminCanvas = Color(0xFFF8F2E9);
 const adminBorder = Color(0xFFE7DED0);
 const adminMuted = Color(0xFF746B60);
 
@@ -1291,24 +1290,24 @@ class _ReferencePayrollDashboard extends StatelessWidget {
   const _ReferencePayrollDashboard({required this.view});
   final ModernAdminOverview view;
 
-  static const navy = Color(0xFF071B35);
-  static const blue = Color(0xFF2678F3);
+  static const navy = Color(0xFF42121B);
+  static const blue = Color(0xFF980C35);
   static const cyan = Color(0xFF20B8EA);
   static const green = Color(0xFF08B86E);
   static const red = Color(0xFFFF4D58);
   static const purple = Color(0xFF7C42F5);
   static const orange = Color(0xFFFFA31A);
-  static const canvas = Color(0xFFF4F8FD);
-  static const line = Color(0xFFDDE7F3);
-  static const muted = Color(0xFF58708F);
+  static const canvas = Color(0xFFF8F2E9);
+  static const line = Color(0xFFE9DED2);
+  static const muted = Color(0xFF74645D);
 
   BoxDecoration card() => BoxDecoration(
         color: Colors.white,
         border: Border.all(color: line),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x0B123766), blurRadius: 12, offset: Offset(0, 3)),
+              color: Color(0x193D2118), blurRadius: 12, offset: Offset(0, 3)),
         ],
       );
 
@@ -1477,7 +1476,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.all(
-                    MediaQuery.sizeOf(context).width < 600 ? 12 : 14),
+                    MediaQuery.sizeOf(context).width < 600 ? 12 : 24),
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1485,13 +1484,14 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                       const SizedBox(height: 12),
                       _kpis(context, metrics),
                       const SizedBox(height: 12),
-                      if (view.analytics != null)
-                        view.analytics!
-                      else ...[
-                        _topAnalytics(context, metrics),
-                        const SizedBox(height: 12),
-                      ],
+                      _topAnalytics(context, metrics),
+                      const SizedBox(height: 16),
+                      _responsive(context, [(1.8, _panel('Monthly Payroll Records', _simpleTable(['Employee', 'Gross', 'Net'], _periodPayroll().take(5).map((r) => ['${r['employee_id'] ?? ''}', view.money(_gross(r)), view.money(_net(r))]).toList()))), (1.0, _panel('Pending Approvals & Alerts', _approvals(metrics)))], minWide: 850),
                       const SizedBox(height: 12),
+                      _middleAnalytics(context, metrics),
+                      const SizedBox(height: 16),
+                      _panel('Quick Actions', _quickActions()),
+                      const SizedBox(height: 16),
                       _detailsAndTools(),
                     ]),
               ),
@@ -1507,11 +1507,11 @@ class _ReferencePayrollDashboard extends StatelessWidget {
             children: [
               Text('Dashboard Overview',
                   style: TextStyle(
-                      fontSize: 24, height: 1, fontWeight: FontWeight.w800)),
+                      fontSize: 30, height: 1.2, fontWeight: FontWeight.w800)),
               SizedBox(height: 5),
               Text(
                   "Welcome back! Here's what's happening with your payroll today.",
-                  style: TextStyle(fontSize: 12, color: muted)),
+                  style: TextStyle(fontSize: 14, color: muted)),
             ]);
         final controls = Wrap(
             spacing: 10,
@@ -1526,7 +1526,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                         decoration: InputDecoration(
                             hintText:
                                 'Search employees, payroll, or anything...',
-                            hintStyle: const TextStyle(fontSize: 11),
+                            hintStyle: const TextStyle(fontSize: 13),
                             prefixIcon: const Icon(Icons.search, size: 18),
                             filled: true,
                             fillColor: Colors.white,
@@ -1538,10 +1538,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
               IconButton(
                   tooltip: 'Notifications',
                   onPressed: () => view.onNavigate(7),
-                  icon: const Badge(
-                      label: Text('12'),
-                      child:
-                          Icon(Icons.notifications_none_rounded, color: navy))),
+                  icon: const Icon(Icons.notifications_none_rounded, color: navy)),
               const CircleAvatar(
                   radius: 19,
                   backgroundColor: Color(0xFFE8EEF6),
@@ -1554,9 +1551,9 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                         Text('Admin User',
                             maxLines: 1,
                             style: TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w800)),
+                                fontSize: 14, fontWeight: FontWeight.w800)),
                         Text('System Admin',
-                            style: TextStyle(fontSize: 10, color: muted))
+                            style: TextStyle(fontSize: 13, color: muted))
                       ])),
             ]);
         final heading = compact
@@ -1587,7 +1584,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
             side: const BorderSide(color: line),
             minimumSize: const Size(142, 42),
             textStyle:
-                const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
       );
 
   Widget _branchButton() => Container(
@@ -1718,8 +1715,8 @@ class _ReferencePayrollDashboard extends StatelessWidget {
       )
     ];
     return LayoutBuilder(builder: (_, c) {
-      final cols = c.maxWidth >= 1180
-          ? 6
+      final cols = c.maxWidth >= 1050
+          ? 4
           : c.maxWidth >= 720
               ? 3
               : c.maxWidth >= 420
@@ -1729,7 +1726,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
       return Wrap(
           spacing: 10,
           runSpacing: 10,
-          children: values
+          children: values.take(4)
               .map((v) => Material(
                   color: Colors.transparent,
                   child: InkWell(
@@ -1738,8 +1735,8 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
                           width: width,
-                          height: 124,
-                          padding: const EdgeInsets.all(12),
+                          height: 150,
+                          padding: const EdgeInsets.all(16),
                           decoration: card(),
                           child: Stack(children: [
                             Row(
@@ -1749,10 +1746,10 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                                       width: 42,
                                       height: 42,
                                       decoration: BoxDecoration(
-                                          color: v.$5.withValues(alpha: .11),
+                                          color: v.$5,
                                           borderRadius:
                                               BorderRadius.circular(13)),
-                                      child: Icon(v.$4, color: v.$5, size: 24)),
+                                      child: Icon(v.$4, color: Colors.white, size: 24)),
                                   const SizedBox(width: 11),
                                   Expanded(
                                       child: Column(
@@ -1763,21 +1760,21 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
-                                                fontSize: 11,
-                                                color: Color(0xFF26466D))),
+                                                fontSize: 13,
+                                                color: navy)),
                                         const SizedBox(height: 4),
                                         FittedBox(
                                             fit: BoxFit.scaleDown,
                                             alignment: Alignment.centerLeft,
                                             child: Text(v.$2,
                                                 style: const TextStyle(
-                                                    fontSize: 20,
+                                                    fontSize: 28,
                                                     fontWeight:
                                                         FontWeight.w900))),
                                         const SizedBox(height: 5),
                                         Text(v.$3,
                                             style: const TextStyle(
-                                                fontSize: 10,
+                                                fontSize: 13,
                                                 color: muted,
                                                 fontWeight: FontWeight.w700))
                                       ]))
@@ -1804,9 +1801,8 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                 'Payroll Split (${DateFormat('MMMM yyyy').format(view.month)})',
                 _payrollSplit())
           ),
-          (1.02, _panel('Gross vs Net Salary', _grossNet())),
         ],
-        minWide: 1040,
+        minWide: 800,
       );
 
   Widget _middleAnalytics(BuildContext context, AdminOverviewMetrics m) =>
@@ -1852,11 +1848,11 @@ class _ReferencePayrollDashboard extends StatelessWidget {
       });
 
   Widget _panel(String title, Widget child) => Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(18),
       decoration: card(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
         child
       ]));
@@ -1872,7 +1868,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
             .fold<double>(0, (sum, r) => sum + _gross(r)))
         .toList();
     return SizedBox(
-        height: 190,
+        height: 245,
         child: Column(children: [
           Expanded(
               child: CustomPaint(
@@ -1886,7 +1882,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                       child: Text(DateFormat('MMM yy').format(month),
                           textAlign: TextAlign.center))
               ]))
-        ])).withTextScale(.72);
+        ]));
   }
 
   Widget _payrollSplit() {
@@ -1905,7 +1901,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
               Text(view.money(view.gross),
                   style: const TextStyle(
                       fontSize: 13, fontWeight: FontWeight.w900)),
-              const Text('Total Payroll', style: TextStyle(fontSize: 9))
+              const Text('Total Payroll', style: TextStyle(fontSize: 13))
             ])
           ])),
           const SizedBox(width: 8),
@@ -1929,9 +1925,9 @@ class _ReferencePayrollDashboard extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Expanded(child: Text(label, style: const TextStyle(fontSize: 10))),
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
         Text(value,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800))
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800))
       ]));
 
   Widget _grossNet() {
@@ -2030,7 +2026,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                             children: [
                               Icon(b.$4, color: b.$3),
                               const SizedBox(height: 3),
-                              Text(b.$1, style: const TextStyle(fontSize: 9)),
+                              Text(b.$1, style: const TextStyle(fontSize: 13)),
                               Text('${b.$2}',
                                   style: const TextStyle(
                                       fontSize: 18,
@@ -2160,10 +2156,10 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                       child: Text(row.$1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 9, fontWeight: FontWeight.w700))),
+                              fontSize: 14, fontWeight: FontWeight.w700))),
                   Text('${row.$2}',
                       style: const TextStyle(
-                          fontSize: 9, fontWeight: FontWeight.w800))
+                          fontSize: 13, fontWeight: FontWeight.w800))
                 ]),
                 const SizedBox(height: 3),
                 LinearProgressIndicator(
@@ -2179,13 +2175,13 @@ class _ReferencePayrollDashboard extends StatelessWidget {
     );
   }
 
-  Widget _quickActions() => GridView.count(
+  Widget _quickActions() => LayoutBuilder(builder: (context, constraints) => GridView.count(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          crossAxisCount: 3,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: .74,
+          crossAxisCount: constraints.maxWidth >= 850 ? 5 : constraints.maxWidth >= 450 ? 3 : 2,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          mainAxisExtent: 92,
           children: [
             _action('Run Payroll', Icons.play_circle, blue,
                 () => view.onNavigate(2)),
@@ -2197,7 +2193,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                 () => view.onNavigate(3)),
             _action('Approve Adjustments', Icons.check_circle, orange,
                 () => view.onNavigate(10)),
-          ]);
+          ]));
   Widget _action(String label, IconData icon, Color color, VoidCallback tap) =>
       Material(
           color: color.withValues(alpha: .08),
@@ -2215,7 +2211,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                         Text(label,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                                fontSize: 9, fontWeight: FontWeight.w700))
+                                fontSize: 13, fontWeight: FontWeight.w700))
                       ]))));
 
   Widget _approvals(AdminOverviewMetrics m) {
@@ -2263,11 +2259,11 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                         children: [
                       Text(title,
                           style: const TextStyle(
-                              fontSize: 10, fontWeight: FontWeight.w700)),
+                              fontSize: 13, fontWeight: FontWeight.w700)),
                       Text(detail,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 8, color: muted))
+                          style: const TextStyle(fontSize: 13, color: muted))
                     ])),
                 const Icon(Icons.chevron_right, size: 16)
               ])));
@@ -2282,8 +2278,8 @@ class _ReferencePayrollDashboard extends StatelessWidget {
               horizontalMargin: 7,
               columnSpacing: 13,
               headingTextStyle:
-                  const TextStyle(fontSize: 8, fontWeight: FontWeight.w800),
-              dataTextStyle: const TextStyle(fontSize: 8),
+                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+              dataTextStyle: const TextStyle(fontSize: 13),
               columns: headers.map((h) => DataColumn(label: Text(h))).toList(),
               rows: rows
                   .map((r) => DataRow(
@@ -2304,17 +2300,8 @@ class _ReferencePayrollDashboard extends StatelessWidget {
 
   Widget _detailsAndTools() =>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        AdminActivityCards(
-            branchLabels: view.branches,
-            month: view.month,
-            branch: view.branch,
-            employees: view.employees,
-            payroll: view.payrollRecords,
-            activity: view.activity,
-            onMonth: view.onMonth,
-            onLate: view.onLateReport,
-            onPayroll: () => view.onNavigate(2)),
-        const SizedBox(height: 18),
+        if (view.reports != null) view.reports!,
+        ExpansionTile(title: const Text('Detailed payroll breakdown'), children: [view.breakdown]),
         const ListTile(title: Text('More management tools')),
         view.tools,
       ]);
@@ -2547,7 +2534,7 @@ class _HeaderChip extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -2712,7 +2699,7 @@ class IvoryAdminReportCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style:
-                              const TextStyle(fontSize: 10, color: adminMuted),
+                              const TextStyle(fontSize: 13, color: adminMuted),
                         ),
                       ],
                     ),

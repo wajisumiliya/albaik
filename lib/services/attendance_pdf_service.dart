@@ -1,3 +1,4 @@
+import 'company_config.dart';
 import 'dart:typed_data';
 import 'payroll_calculation_service.dart';
 import 'attendance_net_hours.dart';
@@ -189,7 +190,7 @@ class AttendancePdfService {
         estimatedAmounts = sheet.estimatedAmounts;
     pw.MemoryImage? logo;
     try {
-      final bytes = await rootBundle.load('assets/albaik_logo.png');
+      final bytes = await rootBundle.load(BranchBrand.of(branchId).logo);
       logo = pw.MemoryImage(bytes.buffer.asUint8List(
         bytes.offsetInBytes,
         bytes.lengthInBytes,
@@ -252,7 +253,7 @@ class AttendancePdfService {
           content: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.stretch,
             children: [
-              _header(logo, 'WORK ATTENDANCE', month),
+              _header(logo, 'WORK ATTENDANCE', month, branchId),
               pw.SizedBox(height: 7),
               _employeeInfo(
                   employeeId, employeeName, department, section, branchId),
@@ -374,7 +375,7 @@ class AttendancePdfService {
           content: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.stretch,
             children: [
-              _header(logo, 'BREAK ATTENDANCE', month),
+              _header(logo, 'BREAK ATTENDANCE', month, branchId),
               pw.SizedBox(height: 7),
               _employeeInfo(
                   employeeId, employeeName, department, section, branchId),
@@ -390,7 +391,7 @@ class AttendancePdfService {
     );
   }
 
-  static pw.Widget _header(pw.MemoryImage? logo, String title, DateTime month) {
+  static pw.Widget _header(pw.MemoryImage? logo, String title, DateTime month, String branchId) {
     return pw.Container(
       padding: const pw.EdgeInsets.only(bottom: 7),
       decoration: const pw.BoxDecoration(
@@ -410,11 +411,12 @@ class AttendancePdfService {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Text('AL BAIK SPEED MART',
+                pw.Text(BranchBrand.of(branchId).name,
                     style: pw.TextStyle(
                         fontSize: 12,
                         fontWeight: pw.FontWeight.bold,
                         color: _ink)),
+                pw.Text(BranchBrand.of(branchId).address, style: const pw.TextStyle(fontSize: 7)),
                 pw.SizedBox(height: 2),
                 pw.Text(title,
                     style: pw.TextStyle(
@@ -456,7 +458,7 @@ class AttendancePdfService {
                       pw.Image(logo, width: 260, fit: pw.BoxFit.contain)
                     else
                       pw.Text(
-                        'AL BAIK SPEED MART',
+                        BranchBrand.of(branchName).name,
                         style: pw.TextStyle(
                           fontSize: 34,
                           fontWeight: pw.FontWeight.bold,

@@ -1,3 +1,4 @@
+import '../widgets/admin_reports_menu.dart';
 import '../services/company_payroll_workbook.dart';
 import '../services/saved_payroll_amounts.dart';
 import '../services/statutory_payment_reconciliation.dart';
@@ -10,6 +11,7 @@ import '../services/payroll_month_scope.dart';
 import '../services/salary_transfer.dart';
 import '../widgets/salary_transfer_field.dart';
 import '../widgets/employee_payslip_directory.dart';
+import '../widgets/employee_annual_payslip_summary.dart';
 import '../services/payroll_readiness_selection.dart';
 import '../widgets/payroll_generation_dialog.dart';
 import '../widgets/payroll_editor_summary.dart';
@@ -903,8 +905,25 @@ class _AdminDashboardState extends State<AdminDashboard>
     );
   }
 
-  Widget _portalPage(Widget child) =>
-      ColoredBox(color: adminCanvas, child: child);
+  Widget _portalPage(Widget child) => ColoredBox(
+        color: adminCanvas,
+        child: AdminReportsMenu.pages.contains(selectedPage)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: TextButton.icon(
+                      onPressed: () => changePage(6),
+                      icon: const Icon(Icons.arrow_back),
+                      label: const Text('Back to Reports'),
+                    ),
+                  ),
+                  Expanded(child: child),
+                ],
+              )
+            : child,
+      );
 
   // ===========================================================================
   // MOBILE LAYOUT
@@ -979,7 +998,8 @@ class _AdminDashboardState extends State<AdminDashboard>
         PremiumPortalSidebarItem(
           label: label,
           icon: icon,
-          selected: selectedPage == page,
+          selected: selectedPage == page ||
+              (page == 6 && AdminReportsMenu.pages.contains(selectedPage)),
           onTap: () {
             if (MediaQuery.sizeOf(context).width < 850) {
               Navigator.of(context).pop();
@@ -1003,7 +1023,6 @@ class _AdminDashboardState extends State<AdminDashboard>
               item('Overview', Icons.grid_view_rounded, 0),
               item('Employees', Icons.groups_rounded, 1),
               item('Attendance', Icons.event_available_rounded, 3),
-              item('Late Report', Icons.schedule_outlined, 18),
               item('Payroll', Icons.account_balance_wallet_rounded, 2),
               if (service.currentUser?.isReviewer != true)
                 item('Salary Report', Icons.table_chart_outlined, 20),
@@ -1016,14 +1035,7 @@ class _AdminDashboardState extends State<AdminDashboard>
                 onTap: _showEditPayrollDialog,
               ),
               item('RHB Layout', Icons.account_balance_rounded, 8),
-              item('Branch Logs', Icons.store_rounded, 9),
-              item('Employee Requests', Icons.approval_rounded, 10),
-              item('OT Requests', Icons.more_time_rounded, 11),
-              item('Leave Requests', Icons.flight_rounded, 13),
-              item('Daily Reports', Icons.article_rounded, 14),
               item('Reports', Icons.bar_chart_rounded, 6),
-              item('Settings', Icons.settings_rounded, 7),
-              item('Branch Passwords', Icons.password_rounded, 17),
             ],
       onLogout: logout,
     );
@@ -14380,6 +14392,23 @@ class _AdminDashboardState extends State<AdminDashboard>
               searchController: _payslipEmployeeSearchController,
               tab: _payslipDirectoryTab,
               history: history,
+              annualSummary: EmployeeAnnualPayslipSummary(
+                loadWelfare: service.loadEmployeeWelfare,
+                importWelfare: service.importEmployeeWelfare,
+                employees: service.allEmployees,
+                records: service.payroll,
+                onRefresh: () async {
+                  try {
+                    await service.loadEmployeesFromSupabase();
+                    await service.loadPayrollFromSupabase();
+                    if (mounted) setState(() {});
+                  } catch (error) {
+                    if (mounted) {
+                      _message('Unable to refresh annual summary: $error');
+                    }
+                  }
+                },
+              ),
               exporting: _payslipDirectoryExporting,
               onPeriod: (value) => setState(() {
                 _payslipDirectoryPeriod = value;
@@ -14880,9 +14909,14 @@ class _AdminDashboardState extends State<AdminDashboard>
       Employee employee, PayrollRecord payroll) async {
     try {
       await service.loadAttendanceFromSupabase();
+      if (service.branchById(employee.branchId) == null) {
+        await service.loadNeonBranches();
+      }
       final bytes = await PdfService.buildPayslip(
         employee: employee,
         p: payroll,
+        branchAddress: service.branchById(employee.branchId)?.address ?? '',
+        branchName: service.branchById(employee.branchId)?.branchName ?? '',
         history: service.employeePayroll(employee.employeeId),
         attendance: service.employeeAttendance(employee.employeeId),
       );
@@ -17035,6 +17069,8 @@ class _AdminDashboardState extends State<AdminDashboard>
             ),
           ),
           const SizedBox(height: 14),
+          AdminReportsMenu(onNavigate: changePage),
+          const SizedBox(height: 24),
           _monthYearSelector(
             value: selectedReportMonth,
             onChanged: (value) => setState(() => selectedReportMonth = value),

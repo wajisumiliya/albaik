@@ -45,12 +45,12 @@ class PremiumPortalSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: referenceDashboardStyle ? 210 : 265,
-      decoration: const BoxDecoration(
+      width: referenceDashboardStyle ? 240 : 265,
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [_navyLight, _navy],
+          colors: referenceDashboardStyle ? const [Color(0xFF790B25), Color(0xFF490713)] : const [_navyLight, _navy],
         ),
       ),
       child: Stack(
@@ -112,7 +112,49 @@ class PremiumPortalSidebar extends StatelessWidget {
     );
   }
 
-  Widget _logo() => Column(
+  Widget _brandTile(String asset, String label) => Expanded(
+    child: Container(
+      height: 55,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: _goldDark),
+      ),
+      child: Image.asset(asset, fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => Center(child: Text(label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: _navy, fontSize: 9, fontWeight: FontWeight.w800)))),
+    ),
+  );
+
+  Widget _groupLogo() => Column(children: [
+    Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: _gold, width: 1.6),
+        boxShadow: const [BoxShadow(color: Color(0x40F5C451), blurRadius: 9)],
+      ),
+      child: Row(children: [
+        _brandTile('assets/albaik_logo.png', 'AL BAIK SPEEDMART'),
+        const SizedBox(width: 5),
+        _brandTile('assets/hasani_mart.jpeg', 'hasaniMART'),
+        const SizedBox(width: 5),
+        _brandTile('assets/albaik_catering.png', 'AL BAIK CATERING'),
+      ]),
+    ),
+    const SizedBox(height: 10),
+    const Row(children: [
+      Expanded(child: Divider(color: _goldDark)),
+      Padding(padding: EdgeInsets.symmetric(horizontal: 5),
+        child: Text('PAYROLL MANAGEMENT', style: TextStyle(
+          color: _gold, fontSize: 10, fontWeight: FontWeight.w800))),
+      Expanded(child: Divider(color: _goldDark)),
+    ]),
+  ]);
+
+  Widget _logo() => referenceDashboardStyle ? _groupLogo() : Column(
         children: [
           Container(
             padding: EdgeInsets.all(referenceDashboardStyle ? 5 : 9),
@@ -132,11 +174,11 @@ class PremiumPortalSidebar extends StatelessWidget {
           SizedBox(height: referenceDashboardStyle ? 5 : 10),
           Text(
               referenceDashboardStyle
-                  ? 'PEOPLE  •  PAYROLL  •  PROGRESS'
+                  ? 'PAYROLL MANAGEMENT'
                   : portalLabel.toUpperCase(),
               style: TextStyle(
                   color: _gold,
-                  fontSize: 8,
+                  fontSize: 11,
                   letterSpacing: referenceDashboardStyle ? .7 : 2.2,
                   fontWeight: FontWeight.w800)),
         ],
@@ -156,7 +198,7 @@ class PremiumPortalSidebar extends StatelessWidget {
               gradient: item.selected
                   ? (referenceDashboardStyle
                       ? const LinearGradient(
-                          colors: [Color(0xFF2382F7), Color(0xFF075DCE)])
+                          colors: [Color(0xFFBA7928), Color(0xFF8F5315)])
                       : const LinearGradient(colors: [_gold, _goldDark]))
                   : null,
               borderRadius: BorderRadius.circular(12),

@@ -821,27 +821,36 @@ class _LoginScreenState extends State<LoginScreen>
         feature(Icons.groups_outlined, 'Employees'),
         feature(Icons.fingerprint, 'Attendance'),
         feature(Icons.payments_outlined, 'Payroll'),
+        feature(Icons.event_available_outlined, 'Leave'),
+        feature(Icons.account_balance_wallet_outlined, 'Allowances'),
+        feature(Icons.card_giftcard, 'Benefits'),
         feature(Icons.bar_chart_rounded, 'Reports'),
+        feature(Icons.settings_outlined, 'Settings'),
       ]),
     ]);
     final card = Container(
       constraints: const BoxConstraints(maxWidth: 590),
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 30),
       decoration: BoxDecoration(color: Colors.white,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 32,
-          offset: Offset(0, 12))]),
+        boxShadow: const [BoxShadow(color: Color(0x16701824), blurRadius: 36, offset: Offset(0, 12))]),
       child: AutofillGroup(child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Image.asset('assets/albaik_logo.png', height: 100, fit: BoxFit.contain),
+          Row(children: [
+            Expanded(child: Image.asset('assets/albaik_logo.png', height: 76, fit: BoxFit.contain)),
+            const SizedBox(width: 16),
+            Expanded(child: Image.asset('assets/hasani_mart.jpeg', height: 76, fit: BoxFit.contain)),
+            const SizedBox(width: 16),
+            Expanded(child: Image.asset('assets/albaik_catering.png', height: 76, fit: BoxFit.contain)),
+          ]),
           const SizedBox(height: 16),
           const Text('Payroll System', textAlign: TextAlign.center,
             style: TextStyle(color: maroon, fontSize: 22, fontWeight: FontWeight.bold)),
           const SizedBox(height: 28),
           const Text('Sign In to Your Account', textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFF1F2937), fontSize: 27,
+            style: TextStyle(color: Color(0xFF1F2937), fontSize: 25,
               fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           const Text('Access your payroll, attendance and employee records',
@@ -874,11 +883,10 @@ class _LoginScreenState extends State<LoginScreen>
           const SizedBox(height: 12),
           SizedBox(height: 56, child: FilledButton(
             onPressed: loading ? null : _login,
-            style: FilledButton.styleFrom(backgroundColor: maroon,
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF082B91),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-            child: loading ? const SizedBox(width: 22, height: 22,
-              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+            child: loading ? const _AlbaikCheckoutLoading()
               : const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Icon(Icons.login_rounded), SizedBox(width: 12),
                 Text('Sign In', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -890,6 +898,81 @@ class _LoginScreenState extends State<LoginScreen>
         ],
       )),
     );
+    return Scaffold(
+      backgroundColor: const Color(0xFF041A42),
+      body: LayoutBuilder(builder: (context, bounds) {
+        if (bounds.maxWidth < 1000 || bounds.maxWidth / bounds.maxHeight < 1.45) {
+          return SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: card,
+              ),
+            ),
+          );
+        }
+        return Row(
+          children: [
+            Expanded(
+              flex: 52,
+              child: LayoutBuilder(
+                builder: (context, area) {
+                  return ColoredBox(
+                    color: const Color(0xFF041A42),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Image.asset(
+                            'assets/login_days/albaik_blue_hero.png',
+                            width: area.maxWidth - 24,
+                            height: area.maxHeight - 24,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                              SingleChildScrollView(child: hero),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Expanded(
+              flex: 48,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFF5F6FA), Color(0xFFE8EAF2)],
+                  ),
+                ),
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 36, vertical: 24),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 570),
+                      child: card,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  // Previous corporate layout retained as a fallback reference.
+  Widget _previousCorporateLoginPage(BuildContext context) {
+    return _corporateLoginPage(context);
+  }
+
+  /* retired corporate layout
     return Scaffold(backgroundColor: maroon, body: DecoratedBox(
       decoration: const BoxDecoration(gradient: LinearGradient(
         begin: Alignment.topLeft, end: Alignment.bottomRight,
@@ -907,6 +990,8 @@ class _LoginScreenState extends State<LoginScreen>
       })),
     ));
   }
+
+  */
 
   Widget _sevenDayLoginPage(BuildContext context) {
     final theme = _todayTheme;
@@ -3083,5 +3168,100 @@ class _DailyLoginTheme {
           buttonEnd: Color(0xFFD9AD55),
         );
     }
+  }
+}
+
+
+/// Decorative checkout animation, active only while authentication is pending.
+class _AlbaikCheckoutLoading extends StatefulWidget {
+  const _AlbaikCheckoutLoading();
+
+  @override
+  State<_AlbaikCheckoutLoading> createState() => _AlbaikCheckoutLoadingState();
+}
+
+class _AlbaikCheckoutLoadingState extends State<_AlbaikCheckoutLoading>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _motion = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const gold = Color(0xFFFFD77A);
+    const groceries = [
+      Icons.local_drink_outlined,
+      Icons.shopping_bag_outlined,
+      Icons.apple,
+    ];
+    return Semantics(
+      label: 'Signing in, please wait',
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 126,
+              height: 36,
+              child: AnimatedBuilder(
+                animation: _motion,
+                builder: (context, child) {
+                  final reduced = MediaQuery.of(context).disableAnimations;
+                  final t = reduced ? 0.4 : _motion.value;
+                  return Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      const Positioned(
+                        left: 0,
+                        bottom: 3,
+                        child: Icon(Icons.shopping_cart_outlined,
+                            color: gold, size: 27),
+                      ),
+                      const Positioned(
+                        right: 0,
+                        bottom: 3,
+                        child: Icon(Icons.point_of_sale_outlined,
+                            color: gold, size: 27),
+                      ),
+                      Positioned(
+                        left: 30,
+                        right: 27,
+                        bottom: 4,
+                        child: Container(height: 2, color: Colors.white54),
+                      ),
+                      for (var i = 0; i < groceries.length; i++)
+                        Positioned(
+                          left: 20 + ((t + i / 3) % 1) * 73,
+                          top: 3 + 10 * ((t + i / 3) % 1),
+                          child: Icon(groceries[i], size: 18, color: gold),
+                        ),
+                      if (t > .78)
+                        const Positioned(
+                          right: 18,
+                          top: 0,
+                          child: Icon(Icons.bolt, size: 14, color: Colors.white),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Flexible(
+              child: Text('Signing in…',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
