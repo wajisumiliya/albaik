@@ -883,7 +883,7 @@ class _LoginScreenState extends State<LoginScreen>
           const SizedBox(height: 12),
           SizedBox(height: 56, child: FilledButton(
             onPressed: loading ? null : _login,
-            style: FilledButton.styleFrom(backgroundColor: maroon,
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF082B91),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
             child: loading ? const _AlbaikCheckoutLoading()
@@ -899,7 +899,7 @@ class _LoginScreenState extends State<LoginScreen>
       )),
     );
     return Scaffold(
-      backgroundColor: maroon,
+      backgroundColor: const Color(0xFF041A42),
       body: LayoutBuilder(builder: (context, bounds) {
         if (bounds.maxWidth < 1000 || bounds.maxWidth / bounds.maxHeight < 1.45) {
           return SafeArea(
@@ -914,60 +914,23 @@ class _LoginScreenState extends State<LoginScreen>
         return Row(
           children: [
             Expanded(
-              flex: 55,
+              flex: 52,
               child: LayoutBuilder(
                 builder: (context, area) {
-                  // Only the first 54% of the approved artwork is the hero.
-                  // Clip in source coordinates before fitting to the viewport.
-                  return DecoratedBox(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF30141D), Color(0xFF721329)],
-                      ),
-                    ),
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: area.maxWidth * .78,
-                            maxHeight: area.maxHeight * .88,
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: FittedBox(
-                              fit: BoxFit.contain,
-                              child: SizedBox(
-                                width: 890,
-                                height: 928,
-                                child: ClipRect(
-                                  child: OverflowBox(
-                                    alignment: Alignment.centerLeft,
-                                    minWidth: 1648,
-                                    maxWidth: 1648,
-                                    minHeight: 928,
-                                    maxHeight: 928,
-                                    child: Image.asset(
-                                      'assets/login_days/albaik_model1.png',
-                                      fit: BoxFit.fill,
-                                      errorBuilder: (context, error, stackTrace) =>
-                                          Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: SizedBox(
-                                          width: 890,
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(32),
-                                            child: hero,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+                  return ColoredBox(
+                    color: const Color(0xFF041A42),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Image.asset(
+                            'assets/login_days/albaik_blue_hero.png',
+                            width: area.maxWidth - 24,
+                            height: area.maxHeight - 24,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                              SingleChildScrollView(child: hero),
                           ),
                         ),
                       ),
@@ -977,13 +940,13 @@ class _LoginScreenState extends State<LoginScreen>
               ),
             ),
             Expanded(
-              flex: 45,
+              flex: 48,
               child: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFFF8F5F3), Color(0xFFEDE5E3)],
+                    colors: [Color(0xFFF5F6FA), Color(0xFFE8EAF2)],
                   ),
                 ),
                 child: Center(
@@ -991,7 +954,7 @@ class _LoginScreenState extends State<LoginScreen>
                     padding: const EdgeInsets.symmetric(
                         horizontal: 36, vertical: 24),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 480),
+                      constraints: const BoxConstraints(maxWidth: 570),
                       child: card,
                     ),
                   ),
