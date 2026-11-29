@@ -1,12 +1,15 @@
 import 'dotenv/config';
 import pg from 'pg';
 import { readFile } from 'node:fs/promises';
+import { logDevelopmentDatabaseError } from '../src/database-diagnostics.js';
 import { ensureApplicationSchema } from '../src/application-schema.js';
 import { COMPANY_SLUG, CompanyDatabaseError, verifyCompanyDatabase } from '../src/company-database.js';
 
 async function initializeCompanyDatabase(pool) {
-  const client = await pool.connect();
+  let client;
+  let rollbackError;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
     await client.query("SELECT pg_advisory_xact_lock(hashtext('albaik-company-initialization'))");
     const existing = await client.query("SELECT to_regclass('public.company_installation') AS marker");
@@ -37,10 +40,20 @@ async function initializeCompanyDatabase(pool) {
     }
     await client.query('COMMIT');
   } catch (error) {
-    await client.query('ROLLBACK');
+    if (!(error instanceof CompanyDatabaseError)) {
+      logDevelopmentDatabaseError('initialize company schema', error);
+    }
+    if (client) {
+      try {
+        await client.query('ROLLBACK');
+      } catch (rollbackFailure) {
+        rollbackError = rollbackFailure;
+        logDevelopmentDatabaseError('roll back company schema', rollbackFailure);
+      }
+    }
     throw error;
   } finally {
-    client.release();
+    client?.release(rollbackError);
   }
 }
 

@@ -52,8 +52,10 @@ test('clean company installation starts, authenticates its administrator and exp
    assert.equal((await database.query("SELECT company_slug FROM public.company_installation")).rows[0].company_slug,'other-company');
    await database.query("UPDATE public.company_installation SET company_slug='albaik-speed-mart'");
    await database.query("INSERT INTO public.branches (id,name) VALUES ('ABSETUP','Setup fixture')");
-   await initialize();
-   assert.equal((await database.query("SELECT name FROM public.branches WHERE id='ABSETUP'")).rows[0]?.name,'Setup fixture');
+   for (let round = 0; round < 3; round++) {
+    await initialize();
+    assert.equal((await database.query("SELECT name FROM public.branches WHERE id='ABSETUP'")).rows[0]?.name,'Setup fixture');
+   }
    await database.query("DELETE FROM public.branches WHERE id='ABSETUP'");
   } finally {
    await database.end();

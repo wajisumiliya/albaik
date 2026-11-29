@@ -59,6 +59,22 @@ Keep Firebase credentials unset and Flutter's `ENABLE_FIREBASE` flag disabled. I
 4. Sign in as `ADMIN` through the site and rotate the bootstrap password through the application. Recheck login after restarting the backend. Confirm a newly initialized portal has no employee, branch, or payroll records. In staging, use synthetic fixtures to complete [the deployment checklist](DEPLOYMENT_CHECKLIST.md).
 5. Once staging gates pass, record the exact deploy commits, CI run, operators, backup timestamp, and smoke results. Enable production traffic only after company sign-off.
 
+## Recover a failed database migration
+
+Confirm the connection still points to the dedicated AL BAIK database. An
+existing database must have the AL BAIK installation marker. If the schema
+already contains objects and migration history is missing, retry
+`npm --prefix backend run db:init` from the repository root with the corrected
+release. A failed migration rolls back the application migration transaction,
+including migration history written in that attempt. On a fresh installation,
+the committed base schema and company marker let the next run resume.
+
+For development troubleshooting, `NODE_ENV=development` logs the failed phase
+or migration version and its SQLSTATE. Capture those two fields when reporting
+a failure. Keep production in `NODE_ENV=production`. Investigate incompatible
+objects or invalid stored values against an approved backup before modifying
+them. Migration history is written by the runner after successful execution.
+
 ## Backup and rollback
 
 Before every payroll-affecting release, record a Neon recovery timestamp and verify the restore window. If a logical backup is required, use PostgreSQL 17 `pg_dump --format=custom` against the verified AL BAIK database. Supply credentials through a secure `PGSERVICE` configuration and password store. Encrypt the dump, restrict access, record its checksum and retention date, and verify restoration with `pg_restore` against a separate test database. Handle restored payroll data as production data.
