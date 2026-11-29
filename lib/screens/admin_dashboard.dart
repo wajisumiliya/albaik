@@ -14912,6 +14912,7 @@ class _AdminDashboardState extends State<AdminDashboard>
       final bytes = await PdfService.buildPayslip(
         employee: employee,
         p: payroll,
+        branchAddress: service.branchById(employee.branchId)?.address ?? '',
         history: service.employeePayroll(employee.employeeId),
         attendance: service.employeeAttendance(employee.employeeId),
       );

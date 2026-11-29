@@ -3059,6 +3059,7 @@ class _EmployeePortalState extends State<EmployeePortal>
       final bytes = await PdfService.buildPayslip(
         employee: currentEmployee,
         p: payroll,
+        branchAddress: service.branchById(currentEmployee.branchId)?.address ?? '',
         history: records,
         attendance: service.employeeAttendance(employeeId),
       );

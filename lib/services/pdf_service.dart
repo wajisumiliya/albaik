@@ -18,6 +18,7 @@ class PdfService {
   static Future<Uint8List> buildPayslip({
     required Employee employee,
     required PayrollRecord p,
+    String branchAddress = '',
     List<PayrollRecord> history = const [],
     List<AttendanceRecord> attendance = const [],
   }) async {
@@ -134,7 +135,7 @@ class PdfService {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.stretch,
             children: [
-              _slipHeader(logo, month, employee),
+              _slipHeader(logo, month, employee, branchAddress),
               _ledger(income, deductions),
               _totalsRow(gross, totalDeductions),
               _paymentRow(net, employee, p),
@@ -171,6 +172,7 @@ class PdfService {
     pw.MemoryImage? logo,
     String month,
     Employee employee,
+    String branchAddress,
   ) {
     final identityNumber = employee.newIcNo.trim();
     final identityDigitCount =
@@ -207,7 +209,9 @@ class PdfService {
                 ),
                 pw.SizedBox(height: 2),
                 pw.Text(
-                  CompanyConfig.companyAddress,
+                  branchAddress.trim().isNotEmpty
+                      ? branchAddress.trim()
+                      : CompanyConfig.companyAddress,
                   style: const pw.TextStyle(fontSize: 5.5, lineSpacing: 1),
                 ),
               ],
