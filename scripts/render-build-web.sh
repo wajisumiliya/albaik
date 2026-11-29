@@ -25,6 +25,7 @@ if [[ "$(node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).framewo
 fi
 flutter config --enable-web --no-analytics
 flutter pub get --enforce-lockfile
+dart run scripts/generate_brand_icons.dart
 flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy none \
   --dart-define="API_BASE_URL=${API_BASE_URL}"
 test -s build/web/main.dart.js
