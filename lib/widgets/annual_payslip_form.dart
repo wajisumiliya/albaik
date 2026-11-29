@@ -1,3 +1,4 @@
+import '../services/company_config.dart';
 import 'package:flutter/material.dart';
 import '../services/annual_payslip_summary.dart';
 import '../services/annual_payslip_export.dart';
@@ -6,7 +7,8 @@ import '../services/annual_payslip_export.dart';
 /// on narrow screens so all twelve months and the welfare section stay together.
 class AnnualPayslipForm extends StatelessWidget {
   const AnnualPayslipForm(
-      {super.key, required this.summary, required this.name});
+      {super.key, required this.summary, required this.name, this.brand = BranchBrand.alorSetar});
+  final BranchBrand brand;
   final AnnualPayslipSummary summary;
   final String name;
 
@@ -62,8 +64,10 @@ class AnnualPayslipForm extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Center(
-                            child: Image.asset('assets/albaik_logo.png',
+                            child: Image.asset(brand.logo,
                                 width: 320, height: 65, fit: BoxFit.contain)),
+                        Center(child: Text(brand.name)),
+                        Center(child: Text(brand.address)),
                         Center(
                             child: Text('ANNUAL SALARY YEAR ${summary.year}',
                                 style: const TextStyle(

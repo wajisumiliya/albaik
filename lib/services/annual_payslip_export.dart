@@ -1,3 +1,4 @@
+import 'company_config.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -33,11 +34,11 @@ class AnnualPayslipExport {
               : ['${i + 1}', '', '', ''],
       ];
   static Future<Uint8List> pdf(
-      AnnualPayslipSummary summary, String name) async {
+      AnnualPayslipSummary summary, String name, {BranchBrand brand = BranchBrand.alorSetar}) async {
     final doc = pw.Document();
     pw.MemoryImage? logo;
     try {
-      final data = await rootBundle.load('assets/albaik_logo.png');
+      final data = await rootBundle.load(brand.logo);
       logo = pw.MemoryImage(
           data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
     } catch (_) {}
@@ -73,6 +74,8 @@ class AnnualPayslipExport {
                                 width: 250,
                                 height: 48,
                                 fit: pw.BoxFit.contain)),
+                      pw.Center(child: pw.Text(brand.name)),
+                      pw.Center(child: pw.Text(brand.address, style: const pw.TextStyle(fontSize: 8))),
                       pw.Center(
                           child: pw.Text('ANNUAL SALARY YEAR ${summary.year}',
                               style: pw.TextStyle(

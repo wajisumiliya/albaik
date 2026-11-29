@@ -1,3 +1,4 @@
+import '../services/company_config.dart';
 // ignore_for_file: unused_element
 
 import 'dart:math' as math;
@@ -293,7 +294,7 @@ class _BranchPortalState extends State<BranchPortal>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Image(
-                    image: AssetImage('assets/albaik_logo.png'),
+                    image: AssetImage((BranchBrand.of(branchDisplayName).logo.isEmpty ? 'assets/albaik_logo.png' : BranchBrand.of(branchDisplayName).logo)),
                     width: 540,
                   ),
                   SizedBox(height: 16),
@@ -408,7 +409,7 @@ class _BranchPortalState extends State<BranchPortal>
       profileName: branchDisplayName,
       profileDetail: service.currentUser?.displayName ?? 'Branch account',
       profileIcon: Icons.storefront_rounded,
-      profileImageAsset: 'assets/albaik_logo.png',
+      profileImageAsset: (BranchBrand.of(branchDisplayName).logo.isEmpty ? 'assets/albaik_logo.png' : BranchBrand.of(branchDisplayName).logo),
       items: [
         item('Dashboard', Icons.grid_view_rounded, 0),
         item('Attendance', Icons.event_available_rounded, 1),
@@ -501,10 +502,10 @@ class _BranchPortalState extends State<BranchPortal>
               onTap: logout,
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.all(16),
+          Padding(
+            padding: const EdgeInsets.all(16),
             child: Text(
-              '© 2026 AL BAIK SPEED MART',
+              '© 2026 '+BranchBrand.of(branchDisplayName).name,
               style: TextStyle(
                 fontSize: 11,
                 color: Colors.black45,
@@ -546,10 +547,10 @@ class _BranchPortalState extends State<BranchPortal>
               ],
             ),
             child: Image.asset(
-              'assets/albaik_logo.png',
+              (BranchBrand.of(branchDisplayName).logo.isEmpty ? 'assets/albaik_logo.png' : BranchBrand.of(branchDisplayName).logo),
               width: 158,
-              errorBuilder: (context, error, stackTrace) => const Text(
-                'AL BAIK SPEED MART',
+              errorBuilder: (context, error, stackTrace) => Text(
+                BranchBrand.of(branchDisplayName).name,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w900,
@@ -578,7 +579,7 @@ class _BranchPortalState extends State<BranchPortal>
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: Image.asset('assets/albaik_logo.png',
+                  child: Image.asset((BranchBrand.of(branchDisplayName).logo.isEmpty ? 'assets/albaik_logo.png' : BranchBrand.of(branchDisplayName).logo),
                       fit: BoxFit.contain),
                 ),
                 const SizedBox(width: 9),
@@ -3811,7 +3812,7 @@ class _BranchPortalState extends State<BranchPortal>
             child: Opacity(
               opacity: .035,
               child: Image.asset(
-                'assets/albaik_logo.png',
+                (BranchBrand.of(branchDisplayName).logo.isEmpty ? 'assets/albaik_logo.png' : BranchBrand.of(branchDisplayName).logo),
                 width: 420,
                 fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
@@ -3880,7 +3881,7 @@ class _BranchPortalState extends State<BranchPortal>
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: Image.asset('assets/albaik_logo.png',
+                            child: Image.asset((BranchBrand.of(branchDisplayName).logo.isEmpty ? 'assets/albaik_logo.png' : BranchBrand.of(branchDisplayName).logo),
                                 fit: BoxFit.contain),
                           ),
                           const SizedBox(width: 6),

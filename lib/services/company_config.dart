@@ -6,3 +6,16 @@ class CompanyConfig {
   static const companyRegistration =
       String.fromEnvironment('COMPANY_REGISTRATION');
 }
+
+class BranchBrand {
+  final String name, address, logo;
+  const BranchBrand(this.name, this.address, this.logo);
+  static const alorSetar = BranchBrand('AL BAIK SPEED MART', 'No 9 Taman Seri Astana, Fasa 1, Jln Langgar, Hutan Kampung, 05150 Alor Setar, Kedah', 'assets/albaik_logo.png');
+  static const sungaiPetani = BranchBrand('HASANI MART', 'No 70, Jalan Fairuz 4, Kawasan Perusahaan Ringan Bakar Arang, 08000 Sungai Petani, Kedah', 'assets/hasani_mart.jpeg');
+  static BranchBrand of(String branch) {
+    final key = branch.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    if (key.contains('sungaipetani') || key == 'testab03') return sungaiPetani;
+    if (key.contains('alorsetar') || key == 'testab01') return alorSetar;
+    return const BranchBrand('AL BAIK SPEED MART / HASANI MART', '', '');
+  }
+}

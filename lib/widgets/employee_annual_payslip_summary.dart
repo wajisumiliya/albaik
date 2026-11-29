@@ -1,3 +1,5 @@
+import '../services/app_service.dart';
+import '../services/company_config.dart';
 import 'annual_payslip_form.dart';
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
@@ -124,13 +126,18 @@ class _EmployeeAnnualPayslipSummaryState
     }
   }
 
+  BranchBrand brandFor(String id) {
+    final e = widget.employees.firstWhere((e) => e.employeeId == id);
+    return BranchBrand.of(AppService.instance.branchById(e.branchId)?.name ?? e.branchId);
+  }
+
   Future<void> export(
       AnnualPayslipSummary summary, String name, bool pdf) async {
     setState(() => exporting = true);
     try {
       final filename = 'Annual_Salary_${summary.employeeId}_${summary.year}';
       if (pdf) {
-        final bytes = await AnnualPayslipExport.pdf(summary, name);
+        final bytes = await AnnualPayslipExport.pdf(summary, name, brand: brandFor(summary.employeeId));
         await Printing.layoutPdf(
             name: '$filename.pdf',
             format: PdfPageFormat.a4,
@@ -272,7 +279,7 @@ class _EmployeeAnnualPayslipSummaryState
             child: Text(
                 'Choose an employee and year to view the annual payslip summary.'))
       else ...[
-        AnnualPayslipForm(summary: summary, name: employee!.name),
+        AnnualPayslipForm(brand: brandFor(summary.employeeId), summary: summary, name: employee!.name),
         const SizedBox(height: 12),
         const Text(AnnualPayslipSummary.explanation,
             style: TextStyle(fontSize: 12, color: Colors.black54)),

@@ -1,3 +1,4 @@
+import '../services/company_config.dart';
 import '../services/notification_service.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -685,11 +686,11 @@ class _EmployeePortalState extends State<EmployeePortal>
             color: Colors.white,
             alignment: Alignment.center,
             child: Image.asset(
-              'assets/albaik_logo.png',
+              (BranchBrand.of(service.branchById(employee?.branchId ?? '')?.name ?? employee?.branchId ?? '').logo.isEmpty ? 'assets/albaik_logo.png' : BranchBrand.of(service.branchById(employee?.branchId ?? '')?.name ?? employee?.branchId ?? '').logo),
               width: 210,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const Text(
-                'AL BAIK SPEED MART',
+              errorBuilder: (_, __, ___) => Text(
+                BranchBrand.of(service.branchById(employee?.branchId ?? '')?.name ?? employee?.branchId ?? '').name,
                 style: TextStyle(
                   color: Color(0xFF08255F),
                   fontSize: 22,
@@ -710,10 +711,10 @@ class _EmployeePortalState extends State<EmployeePortal>
           const Spacer(),
           const Divider(color: Colors.white24),
           _side('Logout', Icons.logout, 7),
-          const Padding(
-            padding: EdgeInsets.all(18),
+          Padding(
+            padding: const EdgeInsets.all(18),
             child: Text(
-              '© 2026 AL BAIK SPEED MART',
+              '© 2026 '+BranchBrand.of(service.branchById(employee?.branchId ?? '')?.name ?? employee?.branchId ?? '').name,
               style: TextStyle(color: Colors.white54, fontSize: 11),
             ),
           ),
@@ -1425,12 +1426,12 @@ class _EmployeePortalState extends State<EmployeePortal>
                 child: Row(
                   children: [
                     Image.asset(
-                      'assets/albaik_logo.png',
+                      (BranchBrand.of(service.branchById(employee?.branchId ?? '')?.name ?? employee?.branchId ?? '').logo.isEmpty ? 'assets/albaik_logo.png' : BranchBrand.of(service.branchById(employee?.branchId ?? '')?.name ?? employee?.branchId ?? '').logo),
                       width: compact ? 105 : 150,
                       height: 46,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Text(
-                        'AL BAIK SPEED MART',
+                      errorBuilder: (_, __, ___) => Text(
+                        BranchBrand.of(service.branchById(employee?.branchId ?? '')?.name ?? employee?.branchId ?? '').name,
                         style: TextStyle(
                           color: Color(0xFF08255F),
                           fontWeight: FontWeight.w900,

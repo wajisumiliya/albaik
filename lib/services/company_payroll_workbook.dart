@@ -1,3 +1,4 @@
+import 'company_config.dart';
 import 'dart:typed_data';
 import 'package:excel_plus/excel_plus.dart' as xls;
 import 'saved_payroll_amounts.dart';
@@ -34,7 +35,7 @@ Uint8List buildCompanyPayrollWorkbook({
     used.add(name);
     final sheet = excel[name];
     sheet.appendRow(
-        [xls.TextCellValue('AL BAIK SPEED MART — Payroll $month — $label')]);
+        [xls.TextCellValue('${BranchBrand.of(label).name} — Payroll $month — $label — ${BranchBrand.of(label).address}')]);
     sheet.appendRow([
       for (final h in [
         'EMPLOYEE ID',
