@@ -1508,11 +1508,11 @@ class _ReferencePayrollDashboard extends StatelessWidget {
             children: [
               Text('Dashboard Overview',
                   style: TextStyle(
-                      fontSize: 24, height: 1, fontWeight: FontWeight.w800)),
+                      fontSize: 30, height: 1.2, fontWeight: FontWeight.w800)),
               SizedBox(height: 5),
               Text(
                   "Welcome back! Here's what's happening with your payroll today.",
-                  style: TextStyle(fontSize: 12, color: muted)),
+                  style: TextStyle(fontSize: 14, color: muted)),
             ]);
         final controls = Wrap(
             spacing: 10,
@@ -1527,7 +1527,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                         decoration: InputDecoration(
                             hintText:
                                 'Search employees, payroll, or anything...',
-                            hintStyle: const TextStyle(fontSize: 11),
+                            hintStyle: const TextStyle(fontSize: 13),
                             prefixIcon: const Icon(Icons.search, size: 18),
                             filled: true,
                             fillColor: Colors.white,
@@ -1552,9 +1552,9 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                         Text('Admin User',
                             maxLines: 1,
                             style: TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w800)),
+                                fontSize: 14, fontWeight: FontWeight.w800)),
                         Text('System Admin',
-                            style: TextStyle(fontSize: 10, color: muted))
+                            style: TextStyle(fontSize: 13, color: muted))
                       ])),
             ]);
         final heading = compact
@@ -1585,7 +1585,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
             side: const BorderSide(color: line),
             minimumSize: const Size(142, 42),
             textStyle:
-                const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
       );
 
   Widget _branchButton() => Container(
@@ -1736,7 +1736,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
                           width: width,
-                          height: 132,
+                          height: 150,
                           padding: const EdgeInsets.all(16),
                           decoration: card(),
                           child: Stack(children: [
@@ -1769,13 +1769,13 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                                             alignment: Alignment.centerLeft,
                                             child: Text(v.$2,
                                                 style: const TextStyle(
-                                                    fontSize: 23,
+                                                    fontSize: 28,
                                                     fontWeight:
                                                         FontWeight.w900))),
                                         const SizedBox(height: 5),
                                         Text(v.$3,
                                             style: const TextStyle(
-                                                fontSize: 10,
+                                                fontSize: 13,
                                                 color: muted,
                                                 fontWeight: FontWeight.w700))
                                       ]))
@@ -1883,7 +1883,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                       child: Text(DateFormat('MMM yy').format(month),
                           textAlign: TextAlign.center))
               ]))
-        ])).withTextScale(.72);
+        ]));
   }
 
   Widget _payrollSplit() {
@@ -1902,7 +1902,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
               Text(view.money(view.gross),
                   style: const TextStyle(
                       fontSize: 13, fontWeight: FontWeight.w900)),
-              const Text('Total Payroll', style: TextStyle(fontSize: 9))
+              const Text('Total Payroll', style: TextStyle(fontSize: 13))
             ])
           ])),
           const SizedBox(width: 8),
@@ -1926,9 +1926,9 @@ class _ReferencePayrollDashboard extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Expanded(child: Text(label, style: const TextStyle(fontSize: 10))),
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
         Text(value,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800))
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800))
       ]));
 
   Widget _grossNet() {
@@ -2027,7 +2027,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                             children: [
                               Icon(b.$4, color: b.$3),
                               const SizedBox(height: 3),
-                              Text(b.$1, style: const TextStyle(fontSize: 9)),
+                              Text(b.$1, style: const TextStyle(fontSize: 13)),
                               Text('${b.$2}',
                                   style: const TextStyle(
                                       fontSize: 18,
@@ -2157,10 +2157,10 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                       child: Text(row.$1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.w700))),
+                              fontSize: 14, fontWeight: FontWeight.w700))),
                   Text('${row.$2}',
                       style: const TextStyle(
-                          fontSize: 9, fontWeight: FontWeight.w800))
+                          fontSize: 13, fontWeight: FontWeight.w800))
                 ]),
                 const SizedBox(height: 3),
                 LinearProgressIndicator(
@@ -2176,13 +2176,13 @@ class _ReferencePayrollDashboard extends StatelessWidget {
     );
   }
 
-  Widget _quickActions() => GridView.count(
+  Widget _quickActions() => LayoutBuilder(builder: (context, constraints) => GridView.count(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          crossAxisCount: 5,
+          crossAxisCount: constraints.maxWidth >= 850 ? 5 : constraints.maxWidth >= 450 ? 3 : 2,
           mainAxisSpacing: 12,
           crossAxisSpacing: 12,
-          childAspectRatio: 1.4,
+          mainAxisExtent: 92,
           children: [
             _action('Run Payroll', Icons.play_circle, blue,
                 () => view.onNavigate(2)),
@@ -2194,7 +2194,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                 () => view.onNavigate(3)),
             _action('Approve Adjustments', Icons.check_circle, orange,
                 () => view.onNavigate(10)),
-          ]);
+          ]));
   Widget _action(String label, IconData icon, Color color, VoidCallback tap) =>
       Material(
           color: color.withValues(alpha: .08),
@@ -2212,7 +2212,7 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                         Text(label,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                                fontSize: 9, fontWeight: FontWeight.w700))
+                                fontSize: 13, fontWeight: FontWeight.w700))
                       ]))));
 
   Widget _approvals(AdminOverviewMetrics m) {
@@ -2260,11 +2260,11 @@ class _ReferencePayrollDashboard extends StatelessWidget {
                         children: [
                       Text(title,
                           style: const TextStyle(
-                              fontSize: 10, fontWeight: FontWeight.w700)),
+                              fontSize: 13, fontWeight: FontWeight.w700)),
                       Text(detail,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 8, color: muted))
+                          style: const TextStyle(fontSize: 13, color: muted))
                     ])),
                 const Icon(Icons.chevron_right, size: 16)
               ])));
@@ -2279,8 +2279,8 @@ class _ReferencePayrollDashboard extends StatelessWidget {
               horizontalMargin: 7,
               columnSpacing: 13,
               headingTextStyle:
-                  const TextStyle(fontSize: 8, fontWeight: FontWeight.w800),
-              dataTextStyle: const TextStyle(fontSize: 8),
+                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+              dataTextStyle: const TextStyle(fontSize: 13),
               columns: headers.map((h) => DataColumn(label: Text(h))).toList(),
               rows: rows
                   .map((r) => DataRow(
@@ -2546,7 +2546,7 @@ class _HeaderChip extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -2711,7 +2711,7 @@ class IvoryAdminReportCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style:
-                              const TextStyle(fontSize: 10, color: adminMuted),
+                              const TextStyle(fontSize: 13, color: adminMuted),
                         ),
                       ],
                     ),
