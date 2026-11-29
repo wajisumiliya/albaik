@@ -112,7 +112,49 @@ class PremiumPortalSidebar extends StatelessWidget {
     );
   }
 
-  Widget _logo() => Column(
+  Widget _brandTile(String asset, String label) => Expanded(
+    child: Container(
+      height: 55,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: _goldDark),
+      ),
+      child: Image.asset(asset, fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => Center(child: Text(label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: _navy, fontSize: 9, fontWeight: FontWeight.w800)))),
+    ),
+  );
+
+  Widget _groupLogo() => Column(children: [
+    Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: _gold, width: 1.6),
+        boxShadow: const [BoxShadow(color: Color(0x40F5C451), blurRadius: 9)],
+      ),
+      child: Row(children: [
+        _brandTile('assets/albaik_logo.png', 'AL BAIK SPEEDMART'),
+        const SizedBox(width: 5),
+        _brandTile('assets/hasani_mart.jpeg', 'hasaniMART'),
+        const SizedBox(width: 5),
+        _brandTile('assets/albaik_catering.png', 'AL BAIK CATERING'),
+      ]),
+    ),
+    const SizedBox(height: 10),
+    const Row(children: [
+      Expanded(child: Divider(color: _goldDark)),
+      Padding(padding: EdgeInsets.symmetric(horizontal: 5),
+        child: Text('PAYROLL MANAGEMENT', style: TextStyle(
+          color: _gold, fontSize: 10, fontWeight: FontWeight.w800))),
+      Expanded(child: Divider(color: _goldDark)),
+    ]),
+  ]);
+
+  Widget _logo() => referenceDashboardStyle ? _groupLogo() : Column(
         children: [
           Container(
             padding: EdgeInsets.all(referenceDashboardStyle ? 5 : 9),
