@@ -833,8 +833,7 @@ class _LoginScreenState extends State<LoginScreen>
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
       decoration: BoxDecoration(color: Colors.white,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 32,
-          offset: Offset(0, 12))]),
+        boxShadow: const []),
       child: AutofillGroup(child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -907,44 +906,56 @@ class _LoginScreenState extends State<LoginScreen>
             ),
           );
         }
-        final width = bounds.maxWidth;
-        final height = bounds.maxHeight;
-        final scale = width / 1648;
-        final artworkHeight = 928 * scale;
-        final top = (height - artworkHeight) / 2;
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF40202A), Color(0xFF870B2B)],
+        final scale = (bounds.maxWidth / 1648 < bounds.maxHeight / 928
+                ? bounds.maxWidth / 1648
+                : bounds.maxHeight / 928) * .96;
+        return Center(
+          child: SizedBox(
+            width: 1648 * scale,
+            height: 928 * scale,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20 * scale),
+                    child: Image.asset(
+                      'assets/login_days/albaik_model1.png',
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => Align(
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: 820 * scale,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(24),
+                            child: hero,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                child: Image.asset(
-                  'assets/login_days/albaik_model1.png',
-                  fit: BoxFit.fitWidth,
-                  errorBuilder: (context, error, stackTrace) => Align(
-                    alignment: Alignment.centerLeft,
-                    child: SizedBox(width: width * .51, child: Padding(
-                      padding: const EdgeInsets.all(32), child: hero,
-                    )),
+                Positioned(
+                  left: 906 * scale,
+                  top: 60 * scale,
+                  width: 660 * scale,
+                  height: 788 * scale,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(32 * scale),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Center(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.symmetric(horizontal: 24 * scale),
+                        child: card,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
-            Positioned(
-              left: width * .55,
-              width: width * .40,
-              top: top > 0 ? top + artworkHeight * .065 : 16,
-              bottom: top > 0 ? top + artworkHeight * .085 : 16,
-              child: Center(
-                child: SingleChildScrollView(
-                  child: SizedBox(width: double.infinity, child: card),
-                ),
-              ),
-            ),
-          ],
+          ),
         );
       }),
     );
