@@ -10,6 +10,7 @@ import '../services/payroll_month_scope.dart';
 import '../services/salary_transfer.dart';
 import '../widgets/salary_transfer_field.dart';
 import '../widgets/employee_payslip_directory.dart';
+import '../widgets/employee_annual_payslip_summary.dart';
 import '../services/payroll_readiness_selection.dart';
 import '../widgets/payroll_generation_dialog.dart';
 import '../widgets/payroll_editor_summary.dart';
@@ -14380,6 +14381,23 @@ class _AdminDashboardState extends State<AdminDashboard>
               searchController: _payslipEmployeeSearchController,
               tab: _payslipDirectoryTab,
               history: history,
+              annualSummary: EmployeeAnnualPayslipSummary(
+                loadWelfare: service.loadEmployeeWelfare,
+                importWelfare: service.importEmployeeWelfare,
+                employees: service.allEmployees,
+                records: service.payroll,
+                onRefresh: () async {
+                  try {
+                    await service.loadEmployeesFromSupabase();
+                    await service.loadPayrollFromSupabase();
+                    if (mounted) setState(() {});
+                  } catch (error) {
+                    if (mounted) {
+                      _message('Unable to refresh annual summary: $error');
+                    }
+                  }
+                },
+              ),
               exporting: _payslipDirectoryExporting,
               onPeriod: (value) => setState(() {
                 _payslipDirectoryPeriod = value;
