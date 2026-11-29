@@ -18,12 +18,14 @@ if ! command -v flutter >/dev/null 2>&1; then
   fi
   export PATH="$flutter_sdk_dir/bin:$PATH"
 fi
+# First use can download Dart and build the Flutter CLI, writing progress to stdout.
+# Bootstrap it in a separate command so the version check gets only JSON.
+flutter config --enable-web --no-analytics
 flutter_version_json="$(flutter --version --machine)"
 if [[ "$(node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).frameworkVersion' <<< "$flutter_version_json")" != "$flutter_version" ]]; then
   echo "This deployment requires Flutter $flutter_version." >&2
   exit 1
 fi
-flutter config --enable-web --no-analytics
 flutter pub get --enforce-lockfile
 dart run scripts/generate_brand_icons.dart
 flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy none \
