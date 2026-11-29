@@ -880,8 +880,7 @@ class _LoginScreenState extends State<LoginScreen>
             style: FilledButton.styleFrom(backgroundColor: maroon,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-            child: loading ? const SizedBox(width: 22, height: 22,
-              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+            child: loading ? const _AlbaikCheckoutLoading()
               : const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Icon(Icons.login_rounded), SizedBox(width: 12),
                 Text('Sign In', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -3162,5 +3161,100 @@ class _DailyLoginTheme {
           buttonEnd: Color(0xFFD9AD55),
         );
     }
+  }
+}
+
+
+/// Decorative checkout animation, active only while authentication is pending.
+class _AlbaikCheckoutLoading extends StatefulWidget {
+  const _AlbaikCheckoutLoading();
+
+  @override
+  State<_AlbaikCheckoutLoading> createState() => _AlbaikCheckoutLoadingState();
+}
+
+class _AlbaikCheckoutLoadingState extends State<_AlbaikCheckoutLoading>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _motion = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const gold = Color(0xFFFFD77A);
+    const groceries = [
+      Icons.local_drink_outlined,
+      Icons.shopping_bag_outlined,
+      Icons.apple,
+    ];
+    return Semantics(
+      label: 'Signing in, please wait',
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 126,
+              height: 36,
+              child: AnimatedBuilder(
+                animation: _motion,
+                builder: (context, child) {
+                  final reduced = MediaQuery.of(context).disableAnimations;
+                  final t = reduced ? 0.4 : _motion.value;
+                  return Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      const Positioned(
+                        left: 0,
+                        bottom: 3,
+                        child: Icon(Icons.shopping_cart_outlined,
+                            color: gold, size: 27),
+                      ),
+                      const Positioned(
+                        right: 0,
+                        bottom: 3,
+                        child: Icon(Icons.point_of_sale_outlined,
+                            color: gold, size: 27),
+                      ),
+                      Positioned(
+                        left: 30,
+                        right: 27,
+                        bottom: 4,
+                        child: Container(height: 2, color: Colors.white54),
+                      ),
+                      for (var i = 0; i < groceries.length; i++)
+                        Positioned(
+                          left: 20 + ((t + i / 3) % 1) * 73,
+                          top: 3 + 10 * ((t + i / 3) % 1),
+                          child: Icon(groceries[i], size: 18, color: gold),
+                        ),
+                      if (t > .78)
+                        const Positioned(
+                          right: 18,
+                          top: 0,
+                          child: Icon(Icons.bolt, size: 14, color: Colors.white),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Flexible(
+              child: Text('Signing in…',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
