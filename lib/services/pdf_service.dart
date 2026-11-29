@@ -19,14 +19,16 @@ class PdfService {
     required Employee employee,
     required PayrollRecord p,
     String branchAddress = '',
+    String branchName = '',
     List<PayrollRecord> history = const [],
     List<AttendanceRecord> attendance = const [],
   }) async {
+    final isSungaiPetani = '$branchName $branchAddress'.toLowerCase().contains('sungai petani');
     final document = pw.Document();
     pw.MemoryImage? logo;
 
     try {
-      final data = await rootBundle.load('assets/albaik_logo.png');
+      final data = await rootBundle.load(isSungaiPetani ? 'assets/hasani_mart.jpg' : 'assets/albaik_logo.png');
       logo = pw.MemoryImage(
           data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
     } catch (_) {}
@@ -135,7 +137,7 @@ class PdfService {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.stretch,
             children: [
-              _slipHeader(logo, month, employee, branchAddress),
+              _slipHeader(logo, month, employee, branchAddress, isSungaiPetani),
               _ledger(income, deductions),
               _totalsRow(gross, totalDeductions),
               _paymentRow(net, employee, p),
@@ -173,6 +175,7 @@ class PdfService {
     String month,
     Employee employee,
     String branchAddress,
+    bool isSungaiPetani,
   ) {
     final identityNumber = employee.newIcNo.trim();
     final identityDigitCount =
@@ -189,7 +192,7 @@ class PdfService {
         children: [
           if (logo != null)
             pw.Container(
-              width: 42,
+              width: isSungaiPetani ? 75 : 42,
               height: 42,
               margin: const pw.EdgeInsets.only(right: 8),
               child: pw.Image(logo, fit: pw.BoxFit.contain),

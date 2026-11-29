@@ -14913,6 +14913,7 @@ class _AdminDashboardState extends State<AdminDashboard>
         employee: employee,
         p: payroll,
         branchAddress: service.branchById(employee.branchId)?.address ?? '',
+        branchName: service.branchById(employee.branchId)?.branchName ?? '',
         history: service.employeePayroll(employee.employeeId),
         attendance: service.employeeAttendance(employee.employeeId),
       );

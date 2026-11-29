@@ -3060,6 +3060,7 @@ class _EmployeePortalState extends State<EmployeePortal>
         employee: currentEmployee,
         p: payroll,
         branchAddress: service.branchById(currentEmployee.branchId)?.address ?? '',
+        branchName: service.branchById(currentEmployee.branchId)?.branchName ?? '',
         history: records,
         attendance: service.employeeAttendance(employeeId),
       );
