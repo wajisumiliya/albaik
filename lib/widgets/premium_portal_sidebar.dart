@@ -45,12 +45,12 @@ class PremiumPortalSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: referenceDashboardStyle ? 210 : 265,
-      decoration: const BoxDecoration(
+      width: referenceDashboardStyle ? 240 : 265,
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [_navyLight, _navy],
+          colors: referenceDashboardStyle ? const [Color(0xFF790B25), Color(0xFF490713)] : const [_navyLight, _navy],
         ),
       ),
       child: Stack(
@@ -132,11 +132,11 @@ class PremiumPortalSidebar extends StatelessWidget {
           SizedBox(height: referenceDashboardStyle ? 5 : 10),
           Text(
               referenceDashboardStyle
-                  ? 'PEOPLE  •  PAYROLL  •  PROGRESS'
+                  ? 'PAYROLL MANAGEMENT'
                   : portalLabel.toUpperCase(),
               style: TextStyle(
                   color: _gold,
-                  fontSize: 8,
+                  fontSize: 11,
                   letterSpacing: referenceDashboardStyle ? .7 : 2.2,
                   fontWeight: FontWeight.w800)),
         ],
@@ -156,7 +156,7 @@ class PremiumPortalSidebar extends StatelessWidget {
               gradient: item.selected
                   ? (referenceDashboardStyle
                       ? const LinearGradient(
-                          colors: [Color(0xFF2382F7), Color(0xFF075DCE)])
+                          colors: [Color(0xFFBA7928), Color(0xFF8F5315)])
                       : const LinearGradient(colors: [_gold, _goldDark]))
                   : null,
               borderRadius: BorderRadius.circular(12),
