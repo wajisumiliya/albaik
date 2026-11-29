@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../services/payroll_calculation_service.dart';
-import 'admin_activity_cards.dart';
 
 const adminInk = Color(0xFF20242C);
 const adminGold = Color(0xFF987033);
@@ -2301,17 +2300,6 @@ class _ReferencePayrollDashboard extends StatelessWidget {
 
   Widget _detailsAndTools() =>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        AdminActivityCards(
-            branchLabels: view.branches,
-            month: view.month,
-            branch: view.branch,
-            employees: view.employees,
-            payroll: view.payrollRecords,
-            activity: view.activity,
-            onMonth: view.onMonth,
-            onLate: view.onLateReport,
-            onPayroll: () => view.onNavigate(2)),
-        const SizedBox(height: 18),
         if (view.reports != null) view.reports!,
         ExpansionTile(title: const Text('Detailed payroll breakdown'), children: [view.breakdown]),
         const ListTile(title: Text('More management tools')),
