@@ -830,21 +830,21 @@ class _LoginScreenState extends State<LoginScreen>
     ]);
     final card = Container(
       constraints: const BoxConstraints(maxWidth: 590),
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 30),
       decoration: BoxDecoration(color: Colors.white,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: const []),
+        boxShadow: const [BoxShadow(color: Color(0x16701824), blurRadius: 36, offset: Offset(0, 12))]),
       child: AutofillGroup(child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Image.asset('assets/albaik_logo.png', height: 100, fit: BoxFit.contain),
+          Image.asset('assets/albaik_logo.png', height: 76, fit: BoxFit.contain),
           const SizedBox(height: 16),
           const Text('Payroll System', textAlign: TextAlign.center,
             style: TextStyle(color: maroon, fontSize: 22, fontWeight: FontWeight.bold)),
           const SizedBox(height: 28),
           const Text('Sign In to Your Account', textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFF1F2937), fontSize: 27,
+            style: TextStyle(color: Color(0xFF1F2937), fontSize: 25,
               fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           const Text('Access your payroll, attendance and employee records',
@@ -905,56 +905,53 @@ class _LoginScreenState extends State<LoginScreen>
             ),
           );
         }
-        final scale = (bounds.maxWidth / 1648 < bounds.maxHeight / 928
-                ? bounds.maxWidth / 1648
-                : bounds.maxHeight / 928) * .96;
-        return Center(
-          child: SizedBox(
-            width: 1648 * scale,
-            height: 928 * scale,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20 * scale),
+        return Row(
+          children: [
+            Expanded(
+              flex: 55,
+              child: ClipRect(
+                child: LayoutBuilder(
+                  builder: (context, area) => OverflowBox(
+                    alignment: Alignment.centerLeft,
+                    maxWidth: area.maxHeight * 1648 / 928,
+                    minWidth: area.maxHeight * 1648 / 928,
                     child: Image.asset(
                       'assets/login_days/albaik_model1.png',
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => Align(
-                        alignment: Alignment.centerLeft,
-                        child: SizedBox(
-                          width: 820 * scale,
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(24),
-                            child: hero,
-                          ),
-                        ),
+                      height: area.maxHeight,
+                      fit: BoxFit.fill,
+                      errorBuilder: (context, error, stackTrace) =>
+                          SingleChildScrollView(
+                        padding: const EdgeInsets.all(32),
+                        child: hero,
                       ),
                     ),
                   ),
                 ),
-                Positioned(
-                  left: 906 * scale,
-                  top: 60 * scale,
-                  width: 660 * scale,
-                  height: 788 * scale,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(32 * scale),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Center(
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.symmetric(horizontal: 24 * scale),
-                        child: card,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+            Expanded(
+              flex: 45,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFF8F5F3), Color(0xFFEDE5E3)],
+                  ),
+                ),
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 36, vertical: 24),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 480),
+                      child: card,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
       }),
     );
