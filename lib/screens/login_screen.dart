@@ -913,33 +913,50 @@ class _LoginScreenState extends State<LoginScreen>
                 builder: (context, area) {
                   // Only the first 54% of the approved artwork is the hero.
                   // Clip in source coordinates before fitting to the viewport.
-                  return ColoredBox(
-                    color: const Color(0xFF581323),
-                    child: ClipRect(
-                      child: FittedBox(
-                        fit: BoxFit.cover,
-                        alignment: Alignment.center,
-                        child: SizedBox(
-                          width: 890,
-                          height: 928,
-                          child: ClipRect(
-                            child: OverflowBox(
-                              alignment: Alignment.centerLeft,
-                              minWidth: 1648,
-                              maxWidth: 1648,
-                              minHeight: 928,
-                              maxHeight: 928,
-                              child: Image.asset(
-                                'assets/login_days/albaik_model1.png',
-                                fit: BoxFit.fill,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: SizedBox(
-                                    width: 890,
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(32),
-                                      child: hero,
+                  return DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF30141D), Color(0xFF721329)],
+                      ),
+                    ),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: area.maxWidth * .78,
+                            maxHeight: area.maxHeight * .88,
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: FittedBox(
+                              fit: BoxFit.contain,
+                              child: SizedBox(
+                                width: 890,
+                                height: 928,
+                                child: ClipRect(
+                                  child: OverflowBox(
+                                    alignment: Alignment.centerLeft,
+                                    minWidth: 1648,
+                                    maxWidth: 1648,
+                                    minHeight: 928,
+                                    maxHeight: 928,
+                                    child: Image.asset(
+                                      'assets/login_days/albaik_model1.png',
+                                      fit: BoxFit.fill,
+                                      errorBuilder: (context, error, stackTrace) =>
+                                          Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: SizedBox(
+                                          width: 890,
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(32),
+                                            child: hero,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
