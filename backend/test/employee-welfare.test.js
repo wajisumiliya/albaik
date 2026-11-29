@@ -40,8 +40,8 @@ test('welfare endpoints reject non-payroll admins before database access',async(
 test('real welfare imports are transactional, scoped and idempotent without changing payroll',
  {skip:!process.env.BOOTSTRAP_TEST_DATABASE_URL},async()=>{
  const {default:pg}=await import('pg');const url=new URL(process.env.BOOTSTRAP_TEST_DATABASE_URL);
- assert.ok(['localhost','127.0.0.1'].includes(url.hostname));assert.equal(url.pathname,'/hasani_bootstrap_test');
- const bootstrap=new pg.Pool({connectionString:url.toString()});await bootstrap.query('CREATE DATABASE hasani_welfare_test');url.pathname='/hasani_welfare_test';
+ assert.ok(['localhost','127.0.0.1'].includes(url.hostname));assert.equal(url.pathname,'/albaik_bootstrap_test');
+ const bootstrap=new pg.Pool({connectionString:url.toString()});await bootstrap.query('CREATE DATABASE albaik_welfare_test');url.pathname='/albaik_welfare_test';
  const pool=new pg.Pool({connectionString:url.toString()});
  try{
   await pool.query(await readFile(new URL('./fixtures/neon-schema.sql',import.meta.url),'utf8'));
@@ -54,5 +54,5 @@ test('real welfare imports are transactional, scoped and idempotent without chan
   assert.equal((await run('POST',{file_base64,commit:true},'local')).body.already_imported,1);
   assert.equal((await run('GET',{},'local')).body.entries.length,1);assert.equal((await run('GET',{},'foreign')).body.entries.length,0);
   assert.equal((await pool.query('SELECT count(*)::int n FROM payroll')).rows[0].n,0);
- }finally{await pool.end();await dropFixtureDatabase(bootstrap,'hasani_welfare_test');await bootstrap.end();}
+ }finally{await pool.end();await dropFixtureDatabase(bootstrap,'albaik_welfare_test');await bootstrap.end();}
 });
