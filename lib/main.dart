@@ -54,43 +54,43 @@ class AlBaikPayrollApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF08255F),
+          seedColor: const Color(0xFF82151B),
           brightness: Brightness.light,
         ).copyWith(
-          primary: const Color(0xFF08255F),
+          primary: const Color(0xFF82151B),
           onPrimary: Colors.white,
-          primaryContainer: const Color(0xFFDCE8F8),
-          secondary: const Color(0xFF315E8F),
+          primaryContainer: const Color(0xFFF5E7E8),
+          secondary: const Color(0xFF5C0E12),
           onSecondary: Colors.white,
-          secondaryContainer: const Color(0xFFE4ECF5),
-          tertiary: const Color(0xFF163F70),
+          secondaryContainer: const Color(0xFFF5E7E8),
+          tertiary: const Color(0xFF801419),
           surface: const Color(0xFFF9FBFE),
           onSurface: const Color(0xFF12213A),
           outline: const Color(0xFFA8B5C7),
         ),
-        scaffoldBackgroundColor: const Color(0xFFEFF3F8),
+        scaffoldBackgroundColor: const Color(0xFFF8F9FC),
         textTheme: const TextTheme(
           bodyLarge: TextStyle(color: Color(0xFF263750), height: 1.45),
           bodyMedium: TextStyle(color: Color(0xFF5C6D83), height: 1.4),
           titleLarge: TextStyle(
-            color: Color(0xFF08255F),
+            color: Color(0xFF82151B),
             fontWeight: FontWeight.w800,
           ),
           titleMedium: TextStyle(
-            color: Color(0xFF08255F),
+            color: Color(0xFF82151B),
             fontWeight: FontWeight.w700,
           ),
         ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF08255F),
+          backgroundColor: Color(0xFF82151B),
           foregroundColor: Colors.white,
           elevation: 5,
-          shadowColor: Color(0x5508255F),
+          shadowColor: Color(0x5582151B),
           centerTitle: false,
         ),
         cardTheme: CardThemeData(
           elevation: 7,
-          shadowColor: const Color(0x3308255F),
+          shadowColor: const Color(0x3382151B),
           color: const Color(0xFFF9FBFE),
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
@@ -112,28 +112,28 @@ class AlBaikPayrollApp extends StatelessWidget {
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
             borderSide: const BorderSide(
-              color: Color(0xFF315E8F),
+              color: Color(0xFF5C0E12),
               width: 2,
             ),
           ),
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF08255F),
+            backgroundColor: const Color(0xFF82151B),
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: Color(0xFF315E8F)),
+              side: const BorderSide(color: Color(0xFF5C0E12)),
             ),
           ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF08255F),
+            backgroundColor: const Color(0xFF82151B),
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: Color(0xFF315E8F)),
+              side: const BorderSide(color: Color(0xFF5C0E12)),
             ),
           ),
         ),
