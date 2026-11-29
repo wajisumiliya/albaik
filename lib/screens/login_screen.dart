@@ -909,65 +909,60 @@ class _LoginScreenState extends State<LoginScreen>
           children: [
             Expanded(
               flex: 55,
-              child: LayoutBuilder(
-                builder: (context, area) {
-                  // Only the first 54% of the approved artwork is the hero.
-                  // Clip in source coordinates before fitting to the viewport.
-                  return DecoratedBox(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF30141D), Color(0xFF721329)],
-                      ),
-                    ),
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: area.maxWidth * .78,
-                            maxHeight: area.maxHeight * .88,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF30121C), Color(0xFF791329)],
+                  ),
+                ),
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 36),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 490),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                            decoration: BoxDecoration(color: Colors.white,
+                              borderRadius: BorderRadius.circular(12)),
+                            child: Image.asset('assets/albaik_logo.png', width: 164, height: 62, fit: BoxFit.contain),
                           ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: FittedBox(
-                              fit: BoxFit.contain,
-                              child: SizedBox(
-                                width: 890,
-                                height: 928,
-                                child: ClipRect(
-                                  child: OverflowBox(
-                                    alignment: Alignment.centerLeft,
-                                    minWidth: 1648,
-                                    maxWidth: 1648,
-                                    minHeight: 928,
-                                    maxHeight: 928,
-                                    child: Image.asset(
-                                      'assets/login_days/albaik_model1.png',
-                                      fit: BoxFit.fill,
-                                      errorBuilder: (context, error, stackTrace) =>
-                                          Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: SizedBox(
-                                          width: 890,
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(32),
-                                            child: hero,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
+                          const SizedBox(height: 42),
+                          const Text('EMPLOYEE MANAGEMENT', style: TextStyle(color: Color(0xFFFFD77A), fontSize: 11, letterSpacing: 2.4, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 14),
+                          const Text('Payroll, made simple.', style: TextStyle(color: Colors.white, fontSize: 38, height: 1.15, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 16),
+                          const Text('Manage your people, attendance and payroll in one secure workspace.', style: TextStyle(color: Color(0xFFE7CDD4), fontSize: 16, height: 1.6)),
+                          const SizedBox(height: 32),
+                          for (final item in [
+                            (Icons.groups_outlined, 'Employees & attendance'),
+                            (Icons.payments_outlined, 'Payroll & allowances'),
+                            (Icons.event_available_outlined, 'Leave & benefits'),
+                            (Icons.bar_chart_rounded, 'Reports & administration'),
+                          ])
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: Row(children: [
+                                Container(width: 42, height: 42,
+                                  decoration: BoxDecoration(color: const Color(0x18FFD77A), borderRadius: BorderRadius.circular(10)),
+                                  child: Icon(item.$1, color: const Color(0xFFFFD77A), size: 21)),
+                                const SizedBox(width: 16),
+                                Expanded(child: Text(item.$2, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500))),
+                              ]),
                             ),
-                          ),
-                        ),
+                          const SizedBox(height: 24),
+                          const Divider(color: Colors.white24),
+                          const SizedBox(height: 12),
+                          const Text('AL BAIK SPEEDMART  •  INTERNAL PORTAL', style: TextStyle(color: Color(0xFFDABAC4), fontSize: 10, letterSpacing: 1.3)),
+                        ],
                       ),
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
             ),
             Expanded(
