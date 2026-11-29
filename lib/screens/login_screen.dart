@@ -779,7 +779,133 @@ class _LoginScreenState extends State<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
-    return _sevenDayLoginPage(context);
+    return _corporateLoginPage(context);
+  }
+
+  Widget _corporateLoginPage(BuildContext context) {
+    const maroon = Color(0xFF82151B);
+    InputDecoration field(String label, IconData icon) => InputDecoration(
+      labelText: label, prefixIcon: Icon(icon, color: maroon),
+      filled: true, fillColor: const Color(0xFFFAFAFA),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    );
+    Widget feature(IconData icon, String label) => Container(
+      width: 108, padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(border: Border.all(color: Colors.white38),
+        borderRadius: BorderRadius.circular(16)),
+      child: Column(children: [
+        Icon(icon, color: Colors.white, size: 32),
+        const SizedBox(height: 8),
+        Text(label, style: const TextStyle(color: Colors.white)),
+      ]),
+    );
+    final hero = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(
+        width: double.infinity, padding: const EdgeInsets.all(28),
+        decoration: BoxDecoration(color: Colors.white,
+          borderRadius: BorderRadius.circular(24)),
+        child: Column(children: [
+          Image.asset('assets/albaik_logo.png', height: 90, fit: BoxFit.contain),
+          const SizedBox(height: 20),
+          const Icon(Icons.storefront_rounded, size: 140, color: maroon),
+        ]),
+      ),
+      const SizedBox(height: 32),
+      const Text('AL BAIK SPEEDMART\nPayroll System', style: TextStyle(
+        color: Colors.white, fontSize: 36, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 14),
+      const Text('Employee management • Attendance • Payroll • Leave',
+        style: TextStyle(color: Colors.white, fontSize: 16)),
+      const SizedBox(height: 24),
+      Wrap(spacing: 12, runSpacing: 12, children: [
+        feature(Icons.groups_outlined, 'Employees'),
+        feature(Icons.fingerprint, 'Attendance'),
+        feature(Icons.payments_outlined, 'Payroll'),
+        feature(Icons.bar_chart_rounded, 'Reports'),
+      ]),
+    ]);
+    final card = Container(
+      constraints: const BoxConstraints(maxWidth: 590),
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
+      decoration: BoxDecoration(color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 32,
+          offset: Offset(0, 12))]),
+      child: AutofillGroup(child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Image.asset('assets/albaik_logo.png', height: 100, fit: BoxFit.contain),
+          const SizedBox(height: 16),
+          const Text('Payroll System', textAlign: TextAlign.center,
+            style: TextStyle(color: maroon, fontSize: 22, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 28),
+          const Text('Sign In to Your Account', textAlign: TextAlign.center,
+            style: TextStyle(color: Color(0xFF1F2937), fontSize: 27,
+              fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          const Text('Access your payroll, attendance and employee records',
+            textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF64748B))),
+          const SizedBox(height: 28),
+          TextField(controller: usernameController, enabled: !loading,
+            autofillHints: const [AutofillHints.username],
+            autocorrect: false, enableSuggestions: false,
+            textInputAction: TextInputAction.next,
+            onSubmitted: (_) => FocusScope.of(context).nextFocus(),
+            decoration: field('Username / Employee ID', Icons.person_outline)),
+          const SizedBox(height: 16),
+          TextField(controller: passwordController, enabled: !loading,
+            autofillHints: const [AutofillHints.password],
+            obscureText: obscurePassword, autocorrect: false,
+            enableSuggestions: false, textInputAction: TextInputAction.done,
+            onSubmitted: (_) { if (!loading) _login(); },
+            decoration: field('Password', Icons.lock_outline).copyWith(
+              suffixIcon: IconButton(
+                tooltip: obscurePassword ? 'Show password' : 'Hide password',
+                onPressed: loading ? null : () => setState(() {
+                  obscurePassword = !obscurePassword;
+                }),
+                icon: Icon(obscurePassword ? Icons.visibility_outlined :
+                  Icons.visibility_off_outlined)))),
+          Align(alignment: Alignment.centerRight, child: TextButton(
+            onPressed: loading ? null : _showForgotPasswordDialog,
+            child: const Text('Forgot password?', style: TextStyle(color: maroon)))),
+          if (errorMessage != null) _premiumError(errorMessage!),
+          const SizedBox(height: 12),
+          SizedBox(height: 56, child: FilledButton(
+            onPressed: loading ? null : _login,
+            style: FilledButton.styleFrom(backgroundColor: maroon,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+            child: loading ? const SizedBox(width: 22, height: 22,
+              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+              : const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(Icons.login_rounded), SizedBox(width: 12),
+                Text('Sign In', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              ]))),
+          const SizedBox(height: 26),
+          const Text('Private payroll portal • Authorized users only',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+        ],
+      )),
+    );
+    return Scaffold(backgroundColor: maroon, body: DecoratedBox(
+      decoration: const BoxDecoration(gradient: LinearGradient(
+        begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFF5C0E12), maroon, Color(0xFFB84750)])),
+      child: SafeArea(child: LayoutBuilder(builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 960;
+        return Center(child: SingleChildScrollView(
+          padding: EdgeInsets.all(wide ? 36 : 16),
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1440),
+            child: wide ? Row(children: [
+              Expanded(child: hero), const SizedBox(width: 40),
+              Expanded(child: Center(child: card)),
+            ]) : card),
+        ));
+      })),
+    ));
   }
 
   Widget _sevenDayLoginPage(BuildContext context) {
