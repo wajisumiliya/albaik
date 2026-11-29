@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-flutter_version=3.44.0
+API_BASE_URL="$(node --input-type=module -e '
+  import { productionOrigin } from "./backend/src/production-origin.js";
+  try {
+    console.log(productionOrigin(process.env.API_BASE_URL, "API_BASE_URL"));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+')"
+flutter_version="$(cat .flutter-version)"
 flutter_sdk_dir="${FLUTTER_SDK_DIR:-/tmp/albaik-flutter-${flutter_version}}"
 if ! command -v flutter >/dev/null 2>&1; then
   if [ ! -x "$flutter_sdk_dir/bin/flutter" ]; then
@@ -9,9 +18,14 @@ if ! command -v flutter >/dev/null 2>&1; then
   fi
   export PATH="$flutter_sdk_dir/bin:$PATH"
 fi
-: "${API_BASE_URL:?Set API_BASE_URL to the separate AL BAIK backend URL}"
+flutter_version_json="$(flutter --version --machine)"
+if [[ "$(node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).frameworkVersion' <<< "$flutter_version_json")" != "$flutter_version" ]]; then
+  echo "This deployment requires Flutter $flutter_version." >&2
+  exit 1
+fi
 flutter config --enable-web --no-analytics
 flutter pub get --enforce-lockfile
-flutter build web --release --no-pub --no-web-resources-cdn \
+flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy none \
   --dart-define="API_BASE_URL=${API_BASE_URL}"
 test -s build/web/main.dart.js
+cp scripts/retire-flutter-worker.js build/web/flutter_service_worker.js

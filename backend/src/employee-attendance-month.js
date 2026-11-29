@@ -26,7 +26,7 @@ export function installEmployeeAttendanceMonthApi(app, {authenticate, pool}) {
         ORDER BY a.attendance_date`, [employeeId,year,month]);
       return res.json({ok:true,attendance:rows.rows.map(row=>row.data)});
     } catch (error) {
-      console.error('EMPLOYEE ATTENDANCE MONTH ERROR:',error.message);
+      console.error('EMPLOYEE ATTENDANCE MONTH ERROR:');
       return res.status(503).json({ok:false,message:'Attendance is temporarily unavailable.'});
     }
   });

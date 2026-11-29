@@ -8,7 +8,9 @@ services:
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
-        value: 22
+        value: "22"
+      - key: NODE_ENV
+        value: production
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
@@ -23,7 +25,11 @@ services:
     name: albaik-payroll
     runtime: static
     buildCommand: bash scripts/render-build-web.sh
-    staticPublishPath: build/web
+    staticPublishPath: ./build/web
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: "no-cache, must-revalidate"
     routes:
       - type: rewrite
         source: /*
@@ -31,3 +37,5 @@ services:
     envVars:
       - key: API_BASE_URL
         sync: false
+      - key: NODE_VERSION
+        value: "22"

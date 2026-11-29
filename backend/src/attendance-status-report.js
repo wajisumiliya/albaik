@@ -85,7 +85,7 @@ export function installAttendanceStatusReportApi(app,{authenticate,pool,renderEx
       }
       return res.json({ok:true,status,year,month,reports,branches,branchLabel});
     } catch(error) {
-      console.error('ATTENDANCE STATUS REPORT ERROR:',error.message);
+      console.error('ATTENDANCE STATUS REPORT ERROR:');
       return res.status(503).json({ok:false,message:'Unable to load attendance report. Please retry.'});
     }
   });

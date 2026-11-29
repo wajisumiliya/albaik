@@ -8,7 +8,7 @@ export function createApiCorsOptions(origins, { log = console } = {}) {
         return callback(null, true);
       }
       log.warn('CORS blocked an unlisted origin.');
-      return callback(new Error('Origin not allowed by CORS.'));
+      return callback(Object.assign(new Error('Origin not allowed by CORS.'), { code: 'CORS_ORIGIN_DENIED' }));
     },
     credentials: true,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

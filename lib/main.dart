@@ -49,7 +49,7 @@ class AlBaikPayrollApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'AL BAIK SPEED MART Payroll Portal',
+      title: 'AL BAIK Payroll',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

@@ -17,10 +17,10 @@ test('migration accepts only the old bucket and refuses arbitrary credential des
   assert.equal(sourceObjectPath('FIX_E1/profile'),'FIX_E1/profile');
   assert.equal(sourceObjectPath('employee-photos/FIX_E1/profile'),'FIX_E1/profile');
   for (const type of ['public','authenticated','sign']) {
-    assert.equal(sourceObjectPath(`https://qychfoxygqzmtsqtxihp.supabase.co/storage/v1/object/${type}/employee-photos/FIX_E1/profile?token=expired`),'FIX_E1/profile');
+    assert.equal(sourceObjectPath(`https://storage.example.test/storage/v1/object/${type}/employee-photos/FIX_E1/profile?token=expired`, 'https://storage.example.test'),'FIX_E1/profile');
   }
   assert.equal(sourceObjectPath('neon-photo/FIX_E1'),null);
   assert.throws(()=>sourceObjectPath('https://example.invalid/employee-photos/FIX_E1/profile'));
-  assert.throws(()=>sourceObjectPath('https://qychfoxygqzmtsqtxihp.supabase.co/storage/v1/object/public/other/FIX_E1/profile'));
+  assert.throws(()=>sourceObjectPath('https://storage.example.test/storage/v1/object/public/other/FIX_E1/profile', 'https://storage.example.test'));
   assert.throws(()=>sourceObjectPath('../other/profile'));
 });

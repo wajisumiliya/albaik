@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import 'services/neon_api.dart';
+
 /// Independent read-only Neon preview. The normal Supabase app is not started
 /// when NEON_PREVIEW=true. Never compile production with this flag.
 class NeonPreviewApp extends StatelessWidget {
@@ -28,10 +30,7 @@ class NeonPreviewPage extends StatefulWidget {
 }
 
 class _NeonPreviewPageState extends State<NeonPreviewPage> {
-  static const apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:5101',
-  );
+  String get apiBaseUrl => NeonApi.baseUrl;
 
   final username = TextEditingController();
   final password = TextEditingController();
@@ -42,8 +41,7 @@ class _NeonPreviewPageState extends State<NeonPreviewPage> {
   List<Map<String, dynamic>> employees = const [];
 
   Uri _uri(String path) {
-    final base = apiBaseUrl.replaceFirst(RegExp(r'/+$'), '');
-    return Uri.parse('$base$path');
+    return Uri.parse('$apiBaseUrl$path');
   }
 
   Future<Map<String, dynamic>> _decode(http.Response response) async {

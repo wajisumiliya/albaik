@@ -16,7 +16,7 @@ export function installEmployeeEditorApi(app,{authenticate,pool}) {
       if((scope==='local'&&foreign)||(scope==='foreign'&&!foreign))return res.status(403).json({ok:false,message:'Employee outside your staff scope.'});
       return res.json({ok:true,employee:row.employee,salary_defaults:row.salary_defaults??{}});
     } catch(error) {
-      console.error('EMPLOYEE EDIT DATA ERROR:',error.message);
+      console.error('EMPLOYEE EDIT DATA ERROR:');
       return res.status(503).json({ok:false,message:'Unable to load employee edit data. Please retry.'});
     }
   });

@@ -68,6 +68,6 @@ export function installApprovedOtReportApi(app,{authenticate,pool,renderExport=r
       const payload={format:'pdf',view:'ot-summary',year,month,reports,branchLabel:branchId?branches[key(branchId)]:'All branches'};
       if(format==='pdf'){const bytes=await renderExport(payload);return res.json({ok:true,file_base64:bytes.toString('base64')});}
       return res.json({ok:true,year,month,reports,branchLabel:payload.branchLabel});
-    }catch(error){console.error('APPROVED OT REPORT ERROR:',error.message);return res.status(503).json({ok:false,message:'Unable to load approved OT report.'});}
+    }catch(error){console.error('APPROVED OT REPORT ERROR:');return res.status(503).json({ok:false,message:'Unable to load approved OT report.'});}
   });
 }

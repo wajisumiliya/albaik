@@ -49,7 +49,7 @@ export function installSalaryReportTemporaryApi(app,{pool,authenticate}) {
       res.set?.('Cache-Control','no-store');
       return res.json({ok:true,employees:employees.rows,branches:branches.rows,entries:entries.rows,staff_scope:scope});
     }catch(error){
-      console.error('TEMPORARY SALARY READ ERROR:',error.message);
+      console.error('TEMPORARY SALARY READ ERROR:');
       return res.status(503).json({ok:false,message:'Unable to load temporary reconciliation payroll. Please retry.'});
     }
   });
@@ -94,7 +94,7 @@ export function installSalaryReportTemporaryApi(app,{pool,authenticate}) {
     }catch(error){
       if(client)await client.query('ROLLBACK').catch(()=>{});
       if(error.code==='23505')return res.status(409).json({ok:false,message:'A temporary entry already exists in this range. Edit the entry or remove it before adding a replacement.'});
-      console.error('TEMPORARY SALARY SAVE ERROR:',error.message);
+      console.error('TEMPORARY SALARY SAVE ERROR:');
       return res.status(503).json({ok:false,message:'Unable to save temporary reconciliation payroll. Please retry.'});
     }finally{client?.release();}
   };

@@ -1,3 +1,4 @@
+import { dropFixtureDatabase } from './fixtures/database-cleanup.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildApprovedOtReport,installApprovedOtReportApi} from '../src/approved-ot-report.js';
@@ -71,5 +72,5 @@ test('OT API SQL uses saved approvals, weekly allocations and payroll-period bas
     assert.equal((await run())[0].approved_minutes,120);assert.equal((await run())[0].ot_amount,38.8);
     await pool.query("INSERT INTO payroll(id,employee_id,period,basic_salary) VALUES('p1','OT1','2026-10-01',2860)");
     assert.equal((await run())[0].ot_amount,42.6);
-  }finally{await pool.end();await bootstrap.query('DROP DATABASE albaik_ot_report_test WITH (FORCE)');await bootstrap.end();}
+  }finally{await pool.end();await dropFixtureDatabase(bootstrap, 'albaik_ot_report_test');await bootstrap.end();}
 });

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:postgrest/postgrest.dart';
 
@@ -8,10 +9,17 @@ import 'package:postgrest/postgrest.dart';
 class NeonApi {
   static const String _configuredBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:5101',
+    defaultValue: kReleaseMode ? '' : 'http://127.0.0.1:5101',
   );
-  static String get baseUrl =>
-      _configuredBaseUrl.replaceFirst(RegExp(r'/+$'), '');
+  static String get baseUrl {
+    final base = _configuredBaseUrl.replaceFirst(RegExp(r'/+$'), '');
+    final uri = Uri.tryParse(base);
+    if (kReleaseMode &&
+        (uri == null || uri.scheme != 'https' || uri.host.isEmpty)) {
+      throw StateError('Configure a public HTTPS API_BASE_URL for this build.');
+    }
+    return base;
+  }
   static String? _accessToken;
   static int sessionVersion = 0;
   static PostgrestClient createDatabaseClient({http.Client? httpClient}) {

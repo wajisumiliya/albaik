@@ -43,7 +43,7 @@ app.post("/api/attendance-sheet/rosters", authenticate, async (req, res) => {
     return res.json({ok:true});
   } catch(error) {
     await client.query("ROLLBACK").catch(()=>{});
-    console.error("NEON ROSTER WRITE ERROR:",error.message);
+    console.error("NEON ROSTER WRITE ERROR:");
     return res.status(503).json({ok:false,message:'Unable to save roster. Please retry.'});
   } finally {client.release();}
 });

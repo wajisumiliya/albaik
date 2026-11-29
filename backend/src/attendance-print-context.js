@@ -32,7 +32,7 @@ export function installAttendancePrintContextApi(app, {authenticate, pool}) {
       return res.json({ok:true,branch_id:branchId,salary:salary.rows[0] ?? null,
         payroll:payroll.rows[0] ?? null,monthly_rosters:rosters.rows.map(row=>row.data)});
     } catch (error) {
-      console.error('ATTENDANCE PRINT CONTEXT ERROR:',error.message);
+      console.error('ATTENDANCE PRINT CONTEXT ERROR:');
       return res.status(503).json({ok:false,message:'Attendance print values are temporarily unavailable.'});
     }
   });

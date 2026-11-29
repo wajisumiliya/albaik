@@ -142,7 +142,7 @@ export function installIncrementReportApi(app, {authenticate, pool, renderExport
       }
       return res.json({ok:true,...payload});
     } catch (error) {
-      console.error('INCREMENT REPORT ERROR:',error.message);
+      console.error('INCREMENT REPORT ERROR:');
       return res.status(503).json({ok:false,message:'Unable to load increment report. Please retry.'});
     }
   });

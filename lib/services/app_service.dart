@@ -187,11 +187,6 @@ class AppService extends ChangeNotifier {
 
   PostgrestClient get _database => SupabaseService.database;
 
-  static const String _authApiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:5101/',
-  );
-
   final Map<String, Map<String, dynamic>> _lateReportCache = {};
   final Map<String, DateTime> _lateReportCacheTime = {};
   final Map<String, Future<Map<String, dynamic>>> _lateReportInFlight = {};
@@ -203,10 +198,8 @@ class AppService extends ChangeNotifier {
   bool get requiresFirstLoginOtp => _firstLoginOtpState != null;
 
   Uri _authUri(String path) {
-    final base = _authApiBaseUrl.endsWith('/')
-        ? _authApiBaseUrl.substring(0, _authApiBaseUrl.length - 1)
-        : _authApiBaseUrl;
-    return Uri.parse('$base/${path.replaceFirst(RegExp(r'^/+'), '')}');
+    final normalizedPath = path.replaceFirst(RegExp(r'^/+'), '');
+    return Uri.parse('${NeonApi.baseUrl}/$normalizedPath');
   }
 
   Future<Map<String, dynamic>> verifyDailyReportPinOnNeon(String pin) {
