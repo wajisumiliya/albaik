@@ -1,17 +1,34 @@
 // Account bootstrap for the imported payroll schema. username is the primary
 // key; auth metadata uses snake_case except the existing passwordHash column.
+export class AccountBootstrapError extends Error {}
+
 function requirePassword(password, setting) {
   if (password.length < 12) {
-    throw new Error(`${setting} must contain at least 12 characters.`);
+    throw new AccountBootstrapError(`${setting} must contain at least 12 characters.`);
+  }
+  if (Buffer.byteLength(password, "utf8") > 72) {
+    throw new AccountBootstrapError(`${setting} must be no longer than 72 UTF-8 bytes.`);
   }
 }
 
-export async function ensureAdminAccount(pool, { email, password, hashPassword, log = console }) {
+export async function ensureAdminAccount(pool, { email, password, hashPassword, required = false, log = console }) {
   email = String(email || "").trim().toLowerCase();
   password = String(password || "");
   if (!email || !password) {
-    log.warn("Admin account bootstrap skipped: ADMIN_EMAIL or ADMIN_PASSWORD is not set.");
+    if (required) {
+      const existing = await pool.query(
+        "SELECT 1 FROM public.app_user WHERE UPPER(TRIM(username)) = 'ADMIN' AND role = 'admin' LIMIT 1",
+      );
+      if (!existing.rowCount) {
+        throw new AccountBootstrapError("Set ADMIN_EMAIL and ADMIN_PASSWORD for first production startup.");
+      }
+    } else {
+      log.warn("Admin account bootstrap skipped: ADMIN_EMAIL or ADMIN_PASSWORD is not set.");
+    }
     return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new AccountBootstrapError("ADMIN_EMAIL must be a valid email address.");
   }
   requirePassword(password, "ADMIN_PASSWORD");
   const existing = await pool.query(

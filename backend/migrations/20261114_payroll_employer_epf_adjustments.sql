@@ -12,6 +12,18 @@ CREATE TABLE IF NOT EXISTS app_private.payroll_employer_epf_adjustments (
   created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 REVOKE ALL ON app_private.payroll_employer_epf_adjustments FROM PUBLIC,anon,authenticated;
+-- A later migration extends the same trigger function. If only the earlier
+-- history entry is missing, keep the later definition in place.
+DO $migration$
+BEGIN
+IF to_regclass('app_private.schema_migrations') IS NOT NULL THEN
+  IF EXISTS (
+    SELECT 1 FROM app_private.schema_migrations
+    WHERE version = '20261114_payroll_component_adjustments_v1'
+  ) THEN
+    RETURN;
+  END IF;
+END IF;
 CREATE OR REPLACE FUNCTION app_private.protect_locked_payroll()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -51,6 +63,8 @@ BEGIN
  RETURN NEW;
 END $function$
 ;
+END;
+$migration$;
 REVOKE ALL ON FUNCTION app_private.protect_locked_payroll() FROM PUBLIC,anon,authenticated;
 -- Preserve the existing trigger and its enabled state; do not change which
 -- installations enforce this lock or reopen any payroll rows.

@@ -37,6 +37,6 @@ export function installAttendanceBatchPrintApi(app,{authenticate,pool}) {
           AND roster_date >= $2::date AND roster_date < ($2::date+INTERVAL '1 month')`,[ids,start])]);
       return res.json({ok:true,employees:employees.rows,attendance:attendance.rows.map(r=>r.data),salaries:salaries.rows,
         payroll:payroll.rows,monthly_rosters:monthly.rows.map(r=>r.data),daily_rosters:daily.rows.map(r=>r.data)});
-    }catch(error){console.error('ATTENDANCE BATCH PRINT ERROR:',error.message);return res.status(503).json({ok:false,message:'Unable to load attendance for printing.'});}
+    }catch(error){console.error('ATTENDANCE BATCH PRINT ERROR:');return res.status(503).json({ok:false,message:'Unable to load attendance for printing.'});}
   });
 }

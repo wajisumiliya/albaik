@@ -43,7 +43,7 @@ export function installSalaryReportAssignmentsApi(app,{pool,authenticate}) {
       res.set?.('Cache-Control','no-store');
       return res.json({ok:true,employees:employees.rows,branches:branches.rows,assignments:assignments.rows});
     } catch(error) {
-      console.error('SALARY ASSIGNMENTS READ ERROR:',error.message);
+      console.error('SALARY ASSIGNMENTS READ ERROR:');
       return res.status(503).json({ok:false,message:'Unable to load report branch assignments. Please retry.'});
     }
   });
@@ -76,7 +76,7 @@ export function installSalaryReportAssignmentsApi(app,{pool,authenticate}) {
     }catch(error){
       if(client)await client.query('ROLLBACK').catch(()=>{});
       if(error.code==='23505')return res.status(409).json({ok:false,message:'This employee already has an assignment in that range. Remove the existing assignments before saving a replacement.'});
-      console.error('SALARY ASSIGNMENTS SAVE ERROR:',error.message);
+      console.error('SALARY ASSIGNMENTS SAVE ERROR:');
       return res.status(503).json({ok:false,message:'Unable to save report branch assignments. Please retry.'});
     }finally{client?.release();}
   };

@@ -68,33 +68,9 @@ Database integration tests require a disposable `albaik_bootstrap_test` database
 and `BOOTSTRAP_TEST_DATABASE_URL`. Never point fixture tests at a live database.
 GitHub Actions includes a PostgreSQL test service and a web build check.
 
-## Validation status
+## Production deployment
 
-Backend integration tests, the clean administrator login flow and Flutter tests
-were exercised during preparation. Flutter analysis has no errors; inherited
-style/unused-code warnings remain. A local release web compilation is blocked
-by the development environment denying the Flutter Web SDK download from
-`storage.googleapis.com`. The GitHub web job must pass before deployment.
-
-No live website, cloud database or hosting service has been provisioned yet.
-
-## Separate deployment
-
-1. Use the separate **private** repository: https://github.com/wajisumiliya/albaik.
-2. Create a new Neon project/database for AL BAIK only.
-3. Connect this repository to separate Render services using `render.yaml`.
-4. Enter the new database URL, unique secrets, administrator settings, the new
-   frontend URL (`FRONTEND_URL`) and backend URL (`API_BASE_URL`) in Render.
-5. Deploy the backend first. Its startup initializes/verifies the company schema.
-6. Build/deploy the frontend against that new backend. Check login, permissions,
-   payroll calculations, exports and backups before entering live payroll.
-
-For a local release build in PowerShell:
-
-```powershell
-flutter pub get --enforce-lockfile
-flutter build web --release --no-pub --dart-define=API_BASE_URL=https://YOUR-ALBAIK-BACKEND
-```
-
-`build/` is ignored: deploy generated files through the new hosting service.
-No workflow in this repository deploys or writes to the source company's services.
+See [the Render and Neon deployment guide](DEPLOYMENT.md) and
+[release checklist](DEPLOYMENT_CHECKLIST.md). Deploy with
+`scripts/render-build-web.sh`, which uses Flutter 3.44.0 and requires a public
+HTTPS `API_BASE_URL`. The local development flow above uses a loopback API.

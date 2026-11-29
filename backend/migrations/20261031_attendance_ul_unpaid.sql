@@ -7,10 +7,11 @@ DECLARE
   expr text;
   correct_exists boolean;
   legacy_exists boolean;
+  status_allowed boolean;
 BEGIN
   FOR target IN SELECT * FROM (VALUES ('attendance','status'),('daily_rosters','assignment_type')) AS t(table_name,column_name)
   LOOP
-    SELECT a.attnum,t.typtype,n.nspname,t.typname INTO attr
+    SELECT a.attnum,a.atttypid,a.atttypmod,t.typtype,n.nspname,t.typname INTO attr
     FROM pg_attribute a JOIN pg_type t ON t.oid=a.atttypid JOIN pg_namespace n ON n.oid=t.typnamespace
     WHERE a.attrelid=to_regclass('public.'||target.table_name) AND a.attname=target.column_name AND NOT a.attisdropped;
     IF NOT FOUND THEN CONTINUE; END IF;
@@ -32,6 +33,13 @@ BEGIN
           AND c.conkey=ARRAY[attr.attnum]::smallint[]
       LOOP
         expr=pg_get_expr(constraint_row.conbin,constraint_row.conrelid);
+        -- Evaluate the existing single-column CHECK on the required statuses.
+        -- SQL CHECK accepts both true and null.
+        EXECUTE format(
+          'SELECT bool_and((%s) IS NOT FALSE) FROM (VALUES (%L::%s)) AS candidate(%I)',
+          expr,'UL-UNPAID',format_type(attr.atttypid,attr.atttypmod),target.column_name
+        ) INTO status_allowed;
+        IF status_allowed THEN CONTINUE; END IF;
         EXECUTE format('ALTER TABLE public.%I DROP CONSTRAINT %I',target.table_name,constraint_row.conname);
         EXECUTE format('ALTER TABLE public.%I ADD CONSTRAINT %I CHECK ((%s) OR %I IN (%L)) NOT VALID',
           target.table_name,constraint_row.conname,expr,target.column_name,'UL-UNPAID');

@@ -1,3 +1,4 @@
+import { dropFixtureDatabase } from './fixtures/database-cleanup.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -73,7 +74,7 @@ test('automatic anniversary wishes use Malaysia time and atomic annual deduplica
     assert.equal((await pool.query("SELECT count(*)::int AS count FROM app_notifications WHERE employee_id='offline'")).rows[0].count, 1);
   } finally {
     await pool.end();
-    await bootstrap.query('DROP DATABASE albaik_anniversary_test WITH (FORCE)');
+    await dropFixtureDatabase(bootstrap, 'albaik_anniversary_test');
     await bootstrap.end();
   }
 });

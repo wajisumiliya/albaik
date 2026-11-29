@@ -1,10 +1,10 @@
 {
-  "name": "AL BAIK SPEED MART Payroll",
+  "name": "AL BAIK Payroll",
   "short_name": "AL BAIK Payroll",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#135c3c",
+  "theme_color": "#82151b",
   "description": "Private payroll portal for AL BAIK SPEED MART",
   "icons": [
     {
@@ -16,6 +16,20 @@
       "src": "icons/Icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "id": ".",
+  "scope": "."
 }

@@ -165,9 +165,9 @@ test('Neon migration and authenticated HTTP adapter enforce imported schema poli
       await pool.query("UPDATE employees SET photo_url='FIX_E1/profile' WHERE employee_id='FIX_E1'");
       const jpeg=Buffer.from([255,216,255,217]);
       let downloads=0;
-      const options={pool,sourceKey:'synthetic-source-key',encode:async()=>jpeg,fetchPhoto:async(url,options)=>{
+      const options={pool,sourceOrigin:'https://storage.example.test',sourceKey:'synthetic-source-key',encode:async()=>jpeg,fetchPhoto:async(url,options)=>{
         downloads++;
-        assert.equal(new URL(url).hostname,'qychfoxygqzmtsqtxihp.supabase.co');
+        assert.equal(new URL(url).hostname,'storage.example.test');
         assert.equal(options.headers.Authorization,'Bearer synthetic-source-key');
         assert.equal(options.redirect,'error');
         return new Response(jpeg,{status:200});

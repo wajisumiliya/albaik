@@ -1,4 +1,5 @@
-import {verifyCompanyDatabase} from './company-database.js';
+import { productionOrigin } from "./production-origin.js";
+import {CompanyDatabaseError, verifyCompanyDatabase} from './company-database.js';
 import {installSalaryReportTemporaryApi} from './salary-report-temporary.js';
 import {installSalaryReportAssignmentsApi} from './salary-report-assignments.js';
 import {installSalaryReportApi} from './salary-report.js';
@@ -39,6 +40,7 @@ import { installMysteryEggApi } from "./mystery-eggs.js";
 import { startMysteryEggReminderWorker } from "./mystery-egg-reminder.js";
 import { buildAttendanceUpserts, withCanonicalBranchId } from "./attendance-batch.js";
 import {
+  AccountBootstrapError,
   ensureAdminAccount,
   ensureFrnBranchAccounts,
   ensurePlayReviewerAccount,
@@ -56,6 +58,11 @@ import {
 // ============================================================
 
 const PORT = Number(process.env.PORT || 5101);
+const isProduction = process.env.NODE_ENV === "production";
+if (!Number.isInteger(PORT) || PORT < (isProduction ? 1 : 0) || PORT > 65535) {
+  console.error("FATAL: PORT must be a valid TCP port.");
+  process.exit(1);
+}
 
 const JWT_SECRET = String(
   process.env.JWT_SECRET || "",
@@ -89,7 +96,7 @@ if (DATA_API_JWT_PRIVATE_KEY) {
       kid: DATA_API_JWT_KEY_ID,
     };
   } catch (error) {
-    console.error("FATAL: DATA_API_JWT_PRIVATE_KEY is invalid.", error.message);
+    console.error("FATAL: DATA_API_JWT_PRIVATE_KEY is invalid.");
     process.exit(1);
   }
 }
@@ -107,14 +114,6 @@ const PLAY_REVIEWER_PASSWORD = String(
   process.env.PLAY_REVIEWER_PASSWORD || "",
 );
 const PLAY_REVIEWER_EMPLOYEE_ID = "PLAY_REVIEWER";
-
-const FRONTEND_URL = String(process.env.FRONTEND_URL ||
-    "http://127.0.0.1:5101",
-)
-  .trim()
-  .replace(/\/+$/, "");
-
-
 
 const OTP_EXPIRES_MINUTES =
   Number(
@@ -178,7 +177,7 @@ app.disable("x-powered-by");
 
 app.set(
   "trust proxy",
-  1,
+  isProduction ? 1 : false,
 );
 
 // ============================================================
@@ -187,40 +186,25 @@ app.set(
 
 app.use(helmet());
 
-// ============================================================
-// CORS
-// ============================================================
-
-// ============================================================
-// CORS
-// ============================================================
-
-const allowedOrigins = (
-  String(
-    process.env.FRONTEND_URL ||
-      "http://127.0.0.1:5101,http://localhost:3000",
-  )
-    .split(",")
-    .map((value) => value.trim().replace(/\/+$/, ""))
-    .filter(Boolean)
-    // Also add backend URL for health checks
-    .concat([
-      "http://127.0.0.1:5101",
-      "http://127.0.0.1:5101",
-      "http://localhost:5000",
-      "http://localhost:3001",
-      "http://127.0.0.1:3001",
-    ])
-);
-
-// Remove duplicates
-const uniqueOrigins = [...new Set(allowedOrigins)];
-
-console.log("✅ CORS allowed origins:", uniqueOrigins);
-
-app.use(cors(createApiCorsOptions(uniqueOrigins)));
-
-
+const configuredOrigins = (process.env.FRONTEND_URL || "").split(",")
+  .map((origin) => origin.trim()).filter(Boolean);
+const localOrigins = [
+  "http://127.0.0.1:5101", "http://localhost:3000", "http://localhost:5000",
+  "http://localhost:3001", "http://127.0.0.1:3001", "http://127.0.0.1:8081",
+];
+let allowedOrigins;
+try {
+  if (isProduction && !configuredOrigins.length) {
+    throw new Error("FATAL: FRONTEND_URL must be configured.");
+  }
+  allowedOrigins = isProduction
+    ? configuredOrigins.map((origin) => productionOrigin(origin, "FRONTEND_URL"))
+    : [...configuredOrigins, ...localOrigins];
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
+app.use(cors(createApiCorsOptions(allowedOrigins)));
 
 // ============================================================
 // BODY LIMIT
@@ -605,6 +589,17 @@ function verifyOtpVerificationToken(
 // AUTHENTICATION MIDDLEWARE
 // ============================================================
 
+const requestAdminRoutes = new Set([
+  "GET /api/auth/me",
+  "GET /api/daily-reports",
+  "POST /api/daily-reports/review",
+  "GET /api/leave-requests",
+  "POST /api/leave-requests/review",
+  "GET /api/ot-requests",
+  "GET /api/data/overtime_requests",
+  "PATCH /api/data/overtime_requests",
+]);
+
 async function authenticate(
   req,
   res,
@@ -683,6 +678,12 @@ async function authenticate(
         message:
           "This account is inactive.",
       });
+    }
+
+    if (payload.app_metadata?.staff_scope === "requests" &&
+        (String(user.role).toLowerCase() !== "admin" ||
+          !requestAdminRoutes.has(`${req.method} ${req.path.toLowerCase().replace(/\/$/, "")}`))) {
+      return res.status(403).json({ ok: false, message: "Request approval access required." });
     }
 
     // JWT branch scope is server-signed at login. Preserve it on the
@@ -791,7 +792,7 @@ async function findPrimaryAdminUser() {
     `SELECT to_jsonb(account_row) AS data
      FROM public."app_user" AS account_row
      WHERE UPPER(TRIM(COALESCE(to_jsonb(account_row) ->> 'role', ''))) = 'ADMIN'
-       AND COALESCE((to_jsonb(account_row) ->> 'isActive')::boolean, true) = true
+       AND COALESCE((to_jsonb(account_row) ->> 'isActive')::boolean, (to_jsonb(account_row) ->> 'is_active')::boolean, true) = true
      ORDER BY
        CASE
          WHEN LOWER(TRIM(COALESCE(to_jsonb(account_row) ->> 'username', ''))) = 'admin' THEN 0
@@ -844,7 +845,7 @@ async function publicAppUser(
       );
       employee = employeeLeaveView(result.rows[0]?.data ?? null, role);
     } catch (error) {
-      console.warn("PUBLIC USER EMPLOYEE LOOKUP FAILED:", error.message);
+      console.warn("PUBLIC USER EMPLOYEE LOOKUP FAILED:");
     }
   }
 
@@ -974,8 +975,7 @@ app.get(
       });
     } catch (error) {
       console.error(
-        "HEALTH CHECK FAILED:",
-        error.message,
+        "HEALTH CHECK FAILED:"
       );
 
       res.status(503).json({
@@ -1034,22 +1034,8 @@ app.post(
         });
       }
 
-      const configuredAdminPassword = String(process.env.ADMIN_PASSWORD || "");
-      const user = requestAdminLogin
-        ? (configuredAdminPassword.length > 0
-            ? {
-                id: "abrequests",
-                username: "abrequests",
-                email: null,
-                role: "ADMIN",
-                isActive: true,
-                mustChangePassword: false,
-                employeeId: null,
-              }
-            : null)
-        : scopedAdminLogin
-          ? await findPrimaryAdminUser()
-          : await findAppUser(username);
+      const adminAlias = scopedAdminLogin || requestAdminLogin;
+      const user = adminAlias ? await findPrimaryAdminUser() : await findAppUser(username);
 
       // Generic response prevents account enumeration.
       if (!user) {
@@ -1070,9 +1056,7 @@ app.post(
         });
       }
 
-      const matches = requestAdminLogin
-        ? matchesConfiguredPassword(password, configuredAdminPassword)
-        : await verifyPassword(password, user.passwordHash);
+      const matches = await verifyPassword(password, user.passwordHash);
 
       if (!matches) {
         return res.status(401).json({
@@ -1086,7 +1070,7 @@ app.post(
         await publicAppUser(
           user,
           staffScope,
-          scopedAdminLogin ? normalizedUsername : null,
+          adminAlias ? normalizedUsername : null,
         );
 
       // The default password was verified. Issue a short-lived, restricted
@@ -1160,8 +1144,7 @@ app.post(
       });
     } catch (error) {
       console.error(
-        "LOGIN ERROR:",
-        error.message,
+        "LOGIN ERROR:"
       );
 
       return genericError(
@@ -1215,7 +1198,7 @@ app.post(
 
       return res.json({ok: true, message: "Password updated successfully."});
     } catch (error) {
-      console.error("CHANGE PASSWORD ERROR:", error.message);
+      console.error("CHANGE PASSWORD ERROR:");
       return genericError(res);
     }
   },
@@ -1245,7 +1228,7 @@ app.post("/api/admin/branch-password", passwordLimiter, authenticate, requireAdm
     );
     return res.json({ ok: true, message: "Branch password configured.", username: target.username });
   } catch (error) {
-    console.error("ADMIN BRANCH PASSWORD ERROR:", error.message);
+    console.error("ADMIN BRANCH PASSWORD ERROR:");
     return genericError(res);
   }
 });
@@ -1291,7 +1274,7 @@ app.post(
         } catch (identityError) {
           // Support installations still using Prisma's legacy Employee table
           // while the Supabase employees migration is being applied.
-          console.warn("PRIMARY EMPLOYEE IDENTITY LOOKUP FAILED:", identityError.message);
+          console.warn("PRIMARY EMPLOYEE IDENTITY LOOKUP FAILED:");
           throw identityError;
         }
         identityMatches = Boolean(
@@ -1315,7 +1298,7 @@ app.post(
         expiresIn: 600,
       });
     } catch (error) {
-      console.error("FORGOT PASSWORD VERIFY ERROR:", error.message);
+      console.error("FORGOT PASSWORD VERIFY ERROR:");
       return genericError(res);
     }
   },
@@ -1381,7 +1364,7 @@ app.post(
 
       return res.json({ ok: true, message: "Password reset successfully. You can now sign in." });
     } catch (error) {
-      console.error("FORGOT PASSWORD RESET ERROR:", error.message);
+      console.error("FORGOT PASSWORD RESET ERROR:");
       return genericError(res);
     }
   },
@@ -1396,16 +1379,9 @@ app.get(
   authenticate,
   async (req, res) => {
     try {
-      const safeUser =
-        await publicAppUser(
-          req.user,
-          req.auth?.app_metadata?.staff_scope ?? null,
-          req.auth?.app_metadata?.staff_scope === "local"
-            ? "adminloc"
-            : req.auth?.app_metadata?.staff_scope === "foreign"
-              ? "adminfrn"
-              : null,
-        );
+      const staffScope = req.auth?.app_metadata?.staff_scope ?? null;
+      const loginAliases = { local: "adminloc", foreign: "adminfrn", requests: "abrequests" };
+      const safeUser = await publicAppUser(req.user, staffScope, loginAliases[staffScope] ?? null);
 
       const dataAccessToken = createDataApiAccessToken(
         req.user,
@@ -1420,8 +1396,7 @@ app.get(
       });
     } catch (error) {
       console.error(
-        "ME ERROR:",
-        error.message,
+        "ME ERROR:"
       );
 
       return genericError(
@@ -1527,8 +1502,7 @@ app.get(
       });
     } catch (error) {
       console.error(
-        "GET USER ERROR:",
-        error.message,
+        "GET USER ERROR:"
       );
 
       return genericError(
@@ -1556,7 +1530,7 @@ app.get(
       const employees = result.rows.map((row) => row.data);
       return res.json({ ok: true, count: employees.length, employees });
     } catch (error) {
-      console.error("EMPLOYEE LIST ERROR:", error.message);
+      console.error("EMPLOYEE LIST ERROR:");
       return genericError(res, 503);
     }
   },
@@ -1595,7 +1569,7 @@ app.post(
       });
       return res.status(result.created ? 201 : 200).json({ok:true,...result});
     } catch (error) {
-      console.error("EMPLOYEE ACCOUNT PROVISION ERROR:", error.message);
+      console.error("EMPLOYEE ACCOUNT PROVISION ERROR:");
       const errorCode = String(error.code || "database_error");
       return res.status(error.status || 503).json({
         ok: false,
@@ -1654,10 +1628,10 @@ app.post(
         try {
           await client.query("ROLLBACK");
         } catch (rollbackError) {
-          console.error("EMPLOYEE STATUS ROLLBACK ERROR:", rollbackError.message);
+          console.error("EMPLOYEE STATUS ROLLBACK ERROR:");
         }
       }
-      console.error("EMPLOYEE STATUS UPDATE ERROR:", error.message);
+      console.error("EMPLOYEE STATUS UPDATE ERROR:");
       return res.status(503).json({
         ok: false,
         message: "Unable to update employee status right now. Please try again.",
@@ -1704,7 +1678,7 @@ app.get("/api/admin/dashboard/overview", authenticate, requireAdmin, adminReadCa
       branches,
     });
   } catch (error) {
-    console.error("NEON DASHBOARD OVERVIEW ERROR:", error.message);
+    console.error("NEON DASHBOARD OVERVIEW ERROR:");
     return res.status(503).json({ ok: false, message: "The Neon dashboard is temporarily unavailable." });
   }
 });
@@ -1743,7 +1717,7 @@ app.get("/api/admin/payroll-page", authenticate, requireAdmin, adminReadCache.mi
       attendance: expandAttendanceCounts(attendance.rows),
     });
   } catch (error) {
-    console.error("PAYROLL PAGE LOAD ERROR:", error.message);
+    console.error("PAYROLL PAGE LOAD ERROR:");
     return genericError(res, 503);
   }
 });
@@ -1767,7 +1741,7 @@ app.get(
       }));
       return res.json({ ok: true, count: payroll.length, payroll });
     } catch (error) {
-      console.error("ADMIN PAYROLL LIST ERROR:", error.message);
+      console.error("ADMIN PAYROLL LIST ERROR:");
       return genericError(res, 503);
     }
   },
@@ -1810,7 +1784,7 @@ app.get(
       const payroll = result.rows.map((row) => ({ ...row.data, employee: employeeLeaveView(row.employee_data ?? null, req.user?.role) }));
       return res.json({ ok: true, count: payroll.length, payroll });
     } catch (error) {
-      console.error("PAYROLL LIST ERROR:", error.message);
+      console.error("PAYROLL LIST ERROR:");
       return genericError(res, 503);
     }
   },
@@ -1842,7 +1816,7 @@ app.get("/api/branches", authenticate, async (req, res) => {
     });
     return res.json({ ok: true, branches });
   } catch (error) {
-    console.error("BRANCH LIST ERROR:", error.message);
+    console.error("BRANCH LIST ERROR:");
     return genericError(res, 503);
   }
 });
@@ -1889,7 +1863,7 @@ app.get("/api/attendance-sheet/dependencies", authenticate, async (req, res) => 
     ]);
     return res.json({ok:true,salary:salary.rows[0] ?? null,monthly_rosters:monthly.rows.map(r=>r.data),daily_rosters:daily.rows.map(r=>r.data)});
   } catch (error) {
-    console.error("ATTENDANCE DEPENDENCIES ERROR:",error.message);
+    console.error("ATTENDANCE DEPENDENCIES ERROR:");
     return genericError(res,503);
   }
 });
@@ -1932,7 +1906,7 @@ app.post("/api/attendance-sheet/save", authenticate, async (req,res) => {
     return res.json({ok:true,attendance:result.rows[0]?.data});
   } catch(error) {
     await client.query("ROLLBACK").catch(()=>{});
-    console.error("NEON ATTENDANCE WRITE ERROR:",error.message);
+    console.error("NEON ATTENDANCE WRITE ERROR:");
     return genericError(res,503);
   } finally {client.release();}
 });
@@ -2022,7 +1996,7 @@ app.post("/api/attendance-sheet/save-batch", authenticate, async (req, res) => {
     return res.json({ok:true,saved:rows.length,submitted:isSubmitting});
   } catch(error) {
     await client.query("ROLLBACK").catch(()=>{});
-    console.error("NEON ATTENDANCE BATCH ERROR:",error.message);
+    console.error("NEON ATTENDANCE BATCH ERROR:");
     return genericError(res,503);
   } finally {client.release();}
 });
@@ -2037,7 +2011,7 @@ app.post("/api/attendance-sheet/submit", authenticate, async (req,res) => {
     const branch = String(req.user.branchId ?? req.user.branch_id ?? "").trim();
     const result = await pool.query("UPDATE public.attendance a SET is_submitted=true,submitted_at=NOW(),submitted_by='branch' FROM public.employees e WHERE a.employee_id=$1 AND a.employee_id=e.employee_id AND LOWER(TRIM(e.branch_id))=LOWER(TRIM($2)) AND a.attendance_date >= $3::date AND a.attendance_date < $4::date AND COALESCE(a.is_submitted,false)=false RETURNING a.id",[employeeId,branch,start,end]);
     return res.json({ok:true,updated:result.rowCount});
-  } catch(error) {console.error("NEON ATTENDANCE SUBMIT ERROR:",error.message);return genericError(res,503);}
+  } catch(error) {console.error("NEON ATTENDANCE SUBMIT ERROR:");return genericError(res,503);}
 });
 
 // Neon attendance listing with JWT-based role and branch scope.
@@ -2090,7 +2064,7 @@ app.get("/api/attendance", authenticate, async (req, res) => {
       " ORDER BY a.attendance_date DESC, a.employee_id ASC LIMIT 20000", params);
     return res.json({ ok: true, attendance: result.rows.map(r => r.data) });
   } catch (error) {
-    console.error("ATTENDANCE LIST ERROR:", error.message);
+    console.error("ATTENDANCE LIST ERROR:");
     return genericError(res, 503);
   }
 });
@@ -2168,7 +2142,7 @@ app.post("/api/daily-reports/pin/verify", dailyReportPinLimiter, authenticate, a
     return res.json({ ok: true, valid: false, must_change: false });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
-    console.error("DAILY REPORT PIN VERIFY ERROR:", error.message);
+    console.error("DAILY REPORT PIN VERIFY ERROR:");
     return genericError(res, 503);
   } finally {
     client.release();
@@ -2234,7 +2208,7 @@ app.post("/api/daily-reports/pin/change", dailyReportPinLimiter, authenticate, a
     return res.json({ ok: true });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
-    console.error("DAILY REPORT PIN CHANGE ERROR:", error.message);
+    console.error("DAILY REPORT PIN CHANGE ERROR:");
     return genericError(res, 503);
   } finally {
     client.release();
@@ -2268,7 +2242,7 @@ app.post("/api/daily-reports", authenticate, async (req, res) => {
       markers.join(",") + ") RETURNING id", params);
     return res.status(201).json({ ok: true, id: result.rows[0].id });
   } catch (error) {
-    console.error("DAILY REPORT CREATE ERROR:", error.message);
+    console.error("DAILY REPORT CREATE ERROR:");
     return genericError(res, 503);
   }
 });
@@ -2293,7 +2267,7 @@ app.post("/api/daily-reports/review", authenticate, async (req, res) => {
     if (!result.rowCount) return res.status(404).json({ ok: false, message: "Report not found." });
     return res.json({ ok: true });
   } catch (error) {
-    console.error("DAILY REPORT REVIEW ERROR:", error.message);
+    console.error("DAILY REPORT REVIEW ERROR:");
     return genericError(res, 503);
   }
 });
@@ -2327,7 +2301,7 @@ app.get("/api/daily-reports", authenticate, async (req, res) => {
     );
     return res.json({ ok: true, reports: result.rows.map((row) => row.data) });
   } catch (error) {
-    console.error("DAILY REPORT LIST ERROR:", error.message);
+    console.error("DAILY REPORT LIST ERROR:");
     return genericError(res, 503);
   }
 });
@@ -2360,7 +2334,7 @@ app.post("/api/ot-requests/branch-review", authenticate, async (req, res) => {
     if (!result.rowCount) return res.status(409).json({ ok: false, message: "Request not found, already reviewed or out of branch scope." });
     return res.json({ ok: true, request: result.rows[0] });
   } catch (error) {
-    console.error("BRANCH OT REVIEW ERROR:", error.message);
+    console.error("BRANCH OT REVIEW ERROR:");
     return genericError(res, 503);
   }
 });
@@ -2391,7 +2365,7 @@ app.get("/api/ot-requests", authenticate, async (req, res) => {
     );
     return res.json({ ok: true, requests: result.rows.map((row) => row.data) });
   } catch (error) {
-    console.error("OT REQUESTS LIST ERROR:", error.message);
+    console.error("OT REQUESTS LIST ERROR:");
     return genericError(res, 503);
   }
 });
@@ -2439,7 +2413,7 @@ app.post("/api/leave-requests/review", authenticate, async (req, res) => {
     if (!result.rowCount) return res.status(409).json({ ok: false, message: "Request not found, out of scope, or already reviewed." });
     return res.json({ ok: true, request: result.rows[0] });
   } catch (error) {
-    console.error("LEAVE REVIEW ERROR:", error.message);
+    console.error("LEAVE REVIEW ERROR:");
     return genericError(res, 503);
   }
 });
@@ -2470,7 +2444,7 @@ app.get("/api/leave-requests", authenticate, async (req, res) => {
     );
     return res.json({ ok: true, requests: result.rows.map((row) => row.data) });
   } catch (error) {
-    console.error("LEAVE REQUESTS LIST ERROR:", error.message);
+    console.error("LEAVE REQUESTS LIST ERROR:");
     return genericError(res, 503);
   }
 });
@@ -2500,7 +2474,7 @@ app.get("/api/ea-forms", authenticate, async (req, res) => {
     );
     return res.json({ ok: true, forms: result.rows.map((row) => row.data) });
   } catch (error) {
-    console.error("EA FORMS LIST ERROR:", error.message);
+    console.error("EA FORMS LIST ERROR:");
     return genericError(res, 503);
   }
 });
@@ -2537,7 +2511,7 @@ app.get(
       const employees = result.rows.map((row) => employeeLeaveView(row.data, role));
       return res.json({ ok: true, count: employees.length, employees });
     } catch (error) {
-      console.error("EMPLOYEE LIST ERROR:", error.message);
+      console.error("EMPLOYEE LIST ERROR:");
       return genericError(res, 503);
     }
   },
@@ -2566,7 +2540,7 @@ app.get(
       }
       return res.json({ ok: true, employee: employeeLeaveView(employee, role) });
     } catch (error) {
-      console.error("EMPLOYEE LOOKUP ERROR:", error.message);
+      console.error("EMPLOYEE LOOKUP ERROR:");
       return genericError(res, 503);
     }
   },
@@ -2604,7 +2578,7 @@ app.get(
       const payroll = result.rows.map((row) => row.data);
       return res.json({ ok: true, employee, count: payroll.length, payroll });
     } catch (error) {
-      console.error("EMPLOYEE PAYROLL ERROR:", error.message);
+      console.error("EMPLOYEE PAYROLL ERROR:");
       return genericError(res, 503);
     }
   },
@@ -2636,7 +2610,7 @@ app.get(
       if (!row) return res.status(404).json({ ok: false, message: "Payslip not found." });
       return res.json({ ok: true, payroll: { ...row.data, employee: employeeLeaveView(row.employee_data ?? null, req.user?.role) } });
     } catch (error) {
-      console.error("PAYSLIP ERROR:", error.message);
+      console.error("PAYSLIP ERROR:");
       return genericError(res, 503);
     }
   },
@@ -3026,8 +3000,7 @@ app.post(
       });
     } catch (error) {
       console.error(
-        "PAYROLL IMPORT ERROR:",
-        error.message,
+        "PAYROLL IMPORT ERROR:"
       );
 
       return genericError(
@@ -3084,8 +3057,7 @@ app.delete(
       });
     } catch (error) {
       console.error(
-        "DELETE PAYROLL ERROR:",
-        error.message,
+        "DELETE PAYROLL ERROR:"
       );
 
       return genericError(
@@ -3298,10 +3270,10 @@ async function sendOtpEmail({
         );
       }
 
-      console.log(`✅ OTP sent via Resend to ${email}`);
+      console.log("OTP sent via Resend.");
       return;
     } catch (error) {
-      console.error("Resend failed; trying SMTP fallback:", error.message);
+      console.error("Resend failed; trying SMTP fallback:");
     }
   }
 
@@ -3337,17 +3309,17 @@ async function sendOtpEmail({
         },
       );
 
-      console.log(`✅ OTP sent via SMTP to ${email}`);
+      console.log("OTP sent via SMTP.");
       return;
     } catch (smtpError) {
-      console.error("❌ SMTP failed:", smtpError.message);
+      console.error("❌ SMTP failed:");
       // Don't throw - fall through to console logging
     }
   }
 
   // Never disclose OTPs in production logs. Console delivery is available only
   // for an explicitly non-production local development environment.
-  if (process.env.NODE_ENV !== "production") {
+  if (!isProduction) {
     console.warn("Email provider unavailable; local development OTP:", otp);
     return;
   }
@@ -3500,11 +3472,9 @@ app.post(
           },
         );
 
-        console.log("✅ OTP generation successful for user:", user.username);
       } catch (emailError) {
         console.error(
-          "🔴 OTP EMAIL ERROR:",
-          emailError.message,
+          "🔴 OTP EMAIL ERROR:"
         );
 
         // Rollback database changes since email ultimately failed
@@ -3584,8 +3554,7 @@ app.post(
       });
     } catch (error) {
       console.error(
-        "SEND OTP ERROR:",
-        error.message,
+        "SEND OTP ERROR:"
       );
 
       return genericError(
@@ -3814,8 +3783,7 @@ app.post(
       });
     } catch (error) {
       console.error(
-        "VERIFY OTP ERROR:",
-        error.message,
+        "VERIFY OTP ERROR:"
       );
 
       return genericError(
@@ -4020,8 +3988,7 @@ app.post(
       });
     } catch (error) {
       console.error(
-        "SET PASSWORD ERROR:",
-        error.message,
+        "SET PASSWORD ERROR:"
       );
 
       return genericError(
@@ -4226,8 +4193,7 @@ app.post(
       });
     } catch (error) {
       console.error(
-        "REQUEST OTP ERROR:",
-        error.message,
+        "REQUEST OTP ERROR:"
       );
 
       return genericError(
@@ -4284,7 +4250,7 @@ app.get("/api/neon/preview/employees", authenticate, async (req, res) => {
       employees:result.rows,
     });
   } catch (error) {
-    console.error("NEON PREVIEW DIRECTORY ERROR:", error.message);
+    console.error("NEON PREVIEW DIRECTORY ERROR:");
     return res.status(503).json({ok:false,message:"Unable to load Neon employee directory."});
   }
 });
@@ -4343,18 +4309,7 @@ app.use(
     next,
   ) => {
     console.error(
-      "🔴 UNHANDLED API ERROR:",
-      error.message || error,
-    );
-
-    console.error(
-      "Path:",
-      req.path,
-    );
-
-    console.error(
-      "Method:",
-      req.method,
+      "🔴 UNHANDLED API ERROR:"
     );
 
     if (
@@ -4363,9 +4318,12 @@ app.use(
       console.error(
         "Headers already sent, cannot respond",
       );
-      return next(error);
+      return next(new Error("Response interrupted."));
     }
 
+    if (error.code === "CORS_ORIGIN_DENIED") {
+      return res.status(403).json({ ok: false, message: "Origin not allowed." });
+    }
     res.status(500).json({
       ok: false,
       message:
@@ -4377,27 +4335,12 @@ app.use(
   },
 );
 
-// Global unhandled rejection handler
-process.on(
-  "unhandledRejection",
-  (reason, promise) => {
-    console.error(
-      "🔴 UNHANDLED REJECTION:",
-      reason,
-    );
-  },
-);
-
-// Global uncaught exception handler
-process.on(
-  "uncaughtException",
-  (error) => {
-    console.error(
-      "🔴 UNCAUGHT EXCEPTION:",
-      error,
-    );
-  },
-);
+for (const event of ["unhandledRejection", "uncaughtException"]) {
+  process.on(event, () => {
+    console.error("Fatal API process error:", event);
+    process.exit(1);
+  });
+}
 
 // ============================================================
 // DATABASE TEST
@@ -4414,21 +4357,13 @@ async function testDatabase() {
     );
   } catch (error) {
     console.error(
-      "DATABASE CONNECTION FAILED:",
-      error.message,
+      "DATABASE CONNECTION FAILED:"
     );
 
     process.exit(1);
   }
 }
 
-function matchesConfiguredPassword(enteredPassword, configuredPassword) {
-  const entered = Buffer.from(String(enteredPassword ?? ""), "utf8");
-  const configured = Buffer.from(String(configuredPassword ?? ""), "utf8");
-  return entered.length > 0 &&
-    entered.length === configured.length &&
-    crypto.timingSafeEqual(entered, configured);
-}
 // ============================================================
 // SERVER
 // ============================================================
@@ -4447,6 +4382,7 @@ async function startServer() {
   await ensureAdminAccount(pool, {
     email: process.env.ADMIN_EMAIL,
     password: process.env.ADMIN_PASSWORD,
+    required: isProduction,
     hashPassword,
   });
   await ensurePlayReviewerAccount(pool, {
@@ -4503,10 +4439,9 @@ async function startServer() {
 
 startServer().catch(
   (error) => {
-    console.error(
-      "SERVER STARTUP FAILED:",
-      error.message,
-    );
+    console.error(error instanceof CompanyDatabaseError || error instanceof AccountBootstrapError
+      ? error.message
+      : "Server startup failed. Check the database, startup configuration, and port.");
 
     process.exit(1);
   },
@@ -4538,8 +4473,7 @@ async function shutdown(
           process.exit(0);
         } catch (error) {
           console.error(
-            "Shutdown error:",
-            error.message,
+            "Shutdown error:"
           );
 
           process.exit(1);

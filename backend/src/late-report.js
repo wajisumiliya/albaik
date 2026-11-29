@@ -172,7 +172,7 @@ export function installLateReportApi(app, { authenticate, pool, renderExport = r
     try {
       return res.json({ok: true, ...await reportForMonth(pool, year, month, req.query.include_approved_arrivals === 'true')});
     } catch (error) {
-      console.error('LATE REPORT ERROR:', error.message);
+      console.error('LATE REPORT ERROR:');
       return res.status(503).json({ ok: false, message: 'Unable to load late report. Please retry.' });
     }
   });
@@ -209,7 +209,7 @@ export function installLateReportApi(app, { authenticate, pool, renderExport = r
         branchLabel: branchId ? branches[key(branchId)] : 'All branches'});
       return res.json({ok: true, file_base64: bytes.toString('base64')});
     } catch (error) {
-      console.error('LATE EXPORT ERROR:', error.message);
+      console.error('LATE EXPORT ERROR:');
       return res.status(503).json({ok: false, message: 'Unable to export report. Please retry.'});
     }
   });
@@ -242,7 +242,7 @@ export function installLateReportApi(app, { authenticate, pool, renderExport = r
       [person.branch_id, person.employee_id, date, body.type, event.fingerprint, JSON.stringify(snapshot), body.status, body.reason_code, body.reason.trim(), reviewer]);
       return res.json({ ok: true, review: result.rows[0] });
     } catch (error) {
-      console.error('LATE REVIEW ERROR:', error.message);
+      console.error('LATE REVIEW ERROR:');
       return res.status(503).json({ ok: false, message: 'Unable to save review. Please retry.' });
     }
   });

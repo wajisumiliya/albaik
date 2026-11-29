@@ -6,15 +6,17 @@ import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { validatePhoto, MAX_PHOTO_BYTES } from '../src/neon-employee-photos.js';
 
-const SOURCE_ORIGIN = 'https://qychfoxygqzmtsqtxihp.supabase.co';
+import { verifyCompanyDatabase } from '../src/company-database.js';
+import { productionOrigin } from '../src/production-origin.js';
+
 const MARKERS = ['/storage/v1/object/public/employee-photos/',
   '/storage/v1/object/authenticated/employee-photos/', '/storage/v1/object/sign/employee-photos/'];
-export function sourceObjectPath(reference) {
+export function sourceObjectPath(reference, sourceOrigin) {
   let value = String(reference || '').trim();
   if (!value || value.startsWith('neon-photo/')) return null;
   if (/^https?:/i.test(value)) {
     const url = new URL(value);
-    if (url.origin !== SOURCE_ORIGIN) throw new Error('Unexpected source host');
+    if (url.origin !== sourceOrigin) throw new Error('Unexpected source host');
     const marker = MARKERS.find(prefix => url.pathname.startsWith(prefix));
     if (!marker) throw new Error('Unexpected source path');
     value = decodeURIComponent(url.pathname.slice(marker.length));
@@ -59,7 +61,7 @@ async function optimize(bytes) {
   });
 }
 
-export async function copyPhotos({pool,sourceKey,apply=false,fetchPhoto=fetch,encode=optimize}) {
+export async function copyPhotos({pool,sourceOrigin,sourceKey,apply=false,fetchPhoto=fetch,encode=optimize}) {
   const summary = {mode:apply?'apply':'dry-run',ready:0,copied:0,alreadyPresent:0,missing:0,failed:0,changed:0};
   const rows = await pool.query(`SELECT e.employee_id,e.photo_url FROM public.employees e
     WHERE e.photo_url IS NOT NULL AND trim(e.photo_url)<>'' ORDER BY e.employee_id`);
@@ -68,9 +70,9 @@ export async function copyPhotos({pool,sourceKey,apply=false,fetchPhoto=fetch,en
       if ((await pool.query('SELECT 1 FROM app_private.employee_photos WHERE employee_id=$1',[employee.employee_id])).rowCount) {
         summary.alreadyPresent++; continue;
       }
-      const path = sourceObjectPath(employee.photo_url);
+      const path = sourceObjectPath(employee.photo_url, sourceOrigin);
       if (!path) { summary.failed++; continue; }
-      const url = SOURCE_ORIGIN + '/storage/v1/object/authenticated/employee-photos/' + path.split('/').map(encodeURIComponent).join('/');
+      const url = sourceOrigin + '/storage/v1/object/authenticated/employee-photos/' + path.split('/').map(encodeURIComponent).join('/');
       const response = await fetchPhoto(url,{headers:{Authorization:'Bearer '+sourceKey,apikey:sourceKey},redirect:'error',signal:AbortSignal.timeout(30000)});
       if (response.status === 404) { summary.missing++; continue; }
       if (!response.ok) throw new Error('Source unavailable');
@@ -97,6 +99,7 @@ export async function copyPhotos({pool,sourceKey,apply=false,fetchPhoto=fetch,en
   return summary;
 }
 async function main() {
+  const sourceOrigin = productionOrigin(process.env.SUPABASE_SOURCE_URL, 'SUPABASE_SOURCE_URL');
   const sourceKey = process.env.SUPABASE_SOURCE_SERVICE_ROLE_KEY;
   const connectionString = process.env.NEON_DATABASE_URL;
   if (!sourceKey || !connectionString || !process.env.PHOTO_OPTIMIZER_PATH) {
@@ -104,12 +107,13 @@ async function main() {
   }
   const pool = new pg.Pool({connectionString,max:2});
   try {
+    await verifyCompanyDatabase(pool);
     const apply = process.argv.includes('--apply');
     // Only this small additive table is provisioned; do not run the full app bootstrap.
     if (apply) await pool.query(await readFile(new URL('../migrations/20261020_neon_employee_photos.sql',import.meta.url),'utf8'));
     const table = await pool.query("SELECT to_regclass('app_private.employee_photos') AS name");
     if (!table.rows[0].name) throw new Error('Deploy the photo backend, or run --apply to provision the photo table.');
-    const summary = await copyPhotos({pool,sourceKey,apply});
+    const summary = await copyPhotos({pool,sourceOrigin,sourceKey,apply});
     console.log(JSON.stringify(summary)); // Counts only: no identities, URLs, keys or image data.
     if (summary.failed || summary.missing || summary.changed) process.exitCode=1;
   } finally { await pool.end(); }
